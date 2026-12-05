@@ -87,7 +87,10 @@
 </header>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  function initHeader() {
+    const header = document.querySelector('header');
+    if (!header || header.dataset.bound === '1') return;
+    header.dataset.bound = '1';
     const themeToggleBtn = document.getElementById('theme-toggle');
     const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -155,5 +158,12 @@
 
       sections.forEach(section => observer.observe(section));
     }
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeader);
+  } else {
+    initHeader();
+  }
+  document.addEventListener('astro:page-load', initHeader);
 </script>

@@ -350,9 +350,11 @@ import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MAT
 <script>
   import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MATRIX } from '../utils/braSizing';
 
-  document.addEventListener('astro:page-load', () => {
+  function initCalculator() {
   // DOM Elements
   const form = document.getElementById('calculator-form') as HTMLFormElement;
+  if (!form || form.dataset.bound === '1') return;
+  form.dataset.bound = '1';
   const unitInBtn = document.getElementById('unit-in');
   const unitCmBtn = document.getElementById('unit-cm');
   const unitLabels = document.querySelectorAll('.unit-label');
@@ -691,5 +693,12 @@ import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MAT
     renderCupMatrix();
     underbustInput.focus();
   });
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCalculator);
+  } else {
+    initCalculator();
+  }
+  document.addEventListener('astro:page-load', initCalculator);
 </script>

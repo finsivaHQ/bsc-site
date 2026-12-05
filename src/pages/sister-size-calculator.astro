@@ -442,7 +442,10 @@ const faqSchema = {
 </Layout>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  function initSisterCalc() {
+    const form = document.getElementById('sister-form');
+    if (!form || form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
     const bandSelect = document.getElementById('sister-band-select') as HTMLSelectElement;
     const cupSelect = document.getElementById('sister-cup-select') as HTMLSelectElement;
     const calcBtn = document.getElementById('sister-calc-btn');
@@ -511,5 +514,12 @@ const faqSchema = {
         }
       });
     }
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSisterCalc);
+  } else {
+    initSisterCalc();
+  }
+  document.addEventListener('astro:page-load', initSisterCalc);
 </script>

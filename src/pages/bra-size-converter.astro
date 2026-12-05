@@ -459,7 +459,10 @@ const faqSchema = {
 </Layout>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  function initConverter() {
+    const form = document.getElementById('converter-form');
+    if (!form || form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
     const systemSelect = document.getElementById('system-select') as HTMLSelectElement;
     const bandSelect = document.getElementById('band-select') as HTMLSelectElement;
     const cupSelect = document.getElementById('cup-select') as HTMLSelectElement;
@@ -620,6 +623,13 @@ const faqSchema = {
     }
 
     populateSelectors();
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initConverter);
+  } else {
+    initConverter();
+  }
+  document.addEventListener('astro:page-load', initConverter);
 </script>
 

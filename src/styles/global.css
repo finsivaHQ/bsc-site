@@ -87,4 +87,13 @@
   .prose a:hover {
     @apply text-primary-hover decoration-primary ;
   }
+  @media (max-width: 767px) {
+    .prose table {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
 }

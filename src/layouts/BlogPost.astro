@@ -6,13 +6,6 @@ import DoctorAdvice from '../components/DoctorAdvice.astro';
 
 const { frontmatter } = Astro.props;
 
-// Format Date
-const formattedDate = new Date(frontmatter.pubDate).toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric'
-});
-
 const heroImageUrl = frontmatter.heroImage 
   ? (frontmatter.heroImage.startsWith('http') ? frontmatter.heroImage : `https://brasizechecker.com${frontmatter.heroImage}`)
   : "https://brasizechecker.com/og-image.svg";
@@ -105,8 +98,6 @@ const heroImageUrl = frontmatter.heroImage
             </div>
             <span class="font-medium text-ink">{frontmatter.author}</span>
           </div>
-          <span>•</span>
-          <time datetime={frontmatter.pubDate}>{formattedDate}</time>
           {frontmatter.fitReviewed && (
             <>
               <span>•</span>

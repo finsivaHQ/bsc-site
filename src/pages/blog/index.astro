@@ -45,11 +45,6 @@ const posts = (await getCollection('blog')).sort(
               </div>
             )}
             <div class="p-6 flex flex-col flex-1">
-              <div class="text-xs text-mute font-medium mb-3">
-                <time datetime={post.data.pubDate.toISOString()}>
-                  {post.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                </time>
-              </div>
               <h2 class="text-xl font-bold text-ink mb-3 group-hover:text-primary transition-colors leading-tight">
                 {post.data.title}
               </h2>

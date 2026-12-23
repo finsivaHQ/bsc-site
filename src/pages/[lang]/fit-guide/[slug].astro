@@ -1,0 +1,14 @@
+---
+import ProsePageView from '../../../views/ProsePageView.astro';
+import { nonDefaultLangs, pageBundles } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  const slugs = Object.keys(pageBundles.en.fitGuides);
+  return nonDefaultLangs.flatMap((lang) =>
+    slugs.map((slug) => ({ params: { lang, slug } }))
+  );
+}
+
+const { slug } = Astro.params;
+---
+<ProsePageView section="fitGuides" pageKey={slug} />

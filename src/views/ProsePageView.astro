@@ -1,0 +1,188 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ChartInteractiveMatrix from '../components/widgets/ChartInteractiveMatrix.astro';
+import ConverterWidget from '../components/widgets/ConverterWidget.astro';
+import SisterWidget from '../components/widgets/SisterWidget.astro';
+import ContactFormWidget from '../components/widgets/ContactFormWidget.astro';
+import { BAND_CONVERSION_MATRIX, CUP_CONVERSION_MATRIX } from '../utils/braSizing';
+import type { LocalizedPageData } from '../i18n/ui';
+import { getLangFromUrl, getPageBundle, localizeHtmlInternalLinks, useTranslatedPath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  section: 'standalone' | 'fitGuides' | 'guides' | 'specials';
+  pageKey: string;
+}
+
+const { section, pageKey } = Astro.props;
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
+const bundle = getPageBundle(currentLang);
+const page: LocalizedPageData = bundle[section][pageKey] || getPageBundle('en')[section][pageKey];
+
+if (!page) {
+  throw new Error(`Missing BSC page data for ${section}.${pageKey}`);
+}
+
+function esc(s: string): string {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+const faqItemsHtml = (page.faqs || [])
+  .map(
+    (item) => `<details class="bg-canvas border border-hairline rounded-xl p-5 cursor-pointer group">
+  <summary class="font-bold text-ink flex justify-between items-center list-none text-sm sm:text-base">
+    <span class="pe-4">${esc(item.question)}</span>
+    <span class="text-primary group-open:rotate-180 transition-transform flex-shrink-0" aria-hidden="true">&darr;</span>
+  </summary>
+  <p class="mt-4 text-body text-xs sm:text-sm leading-relaxed">${esc(item.answer)}</p>
+</details>`
+  )
+  .join('\n');
+
+const euBandTbodyHtml = `<tbody class="divide-y divide-hairline">
+${BAND_CONVERSION_MATRIX.map(
+  (row) => `<tr>
+  <td class="py-2 px-3 font-semibold text-ink">${Math.round(row.us * 2.54)} ${esc(t('calc.unit_cm_short'))}</td>
+  <td class="py-2 px-3 font-semibold text-primary">${row.eu} ${esc(t('calc.unit_cm_short'))}</td>
+  <td class="py-2 px-3 font-semibold text-ink">${row.fr} ${esc(t('calc.unit_cm_short'))}</td>
+  <td class="py-2 px-3 font-semibold text-ink">${row.us} ${esc(t('calc.unit_in_short'))}</td>
+  <td class="py-2 px-3 font-semibold text-ink">${esc(t('guide_tbl.size_n', { val: row.au }))}</td>
+</tr>`
+).join('\n')}
+</tbody>`;
+
+const inchMap: Record<string, string> = {
+  A: t('guide_tbl.inch_1'),
+  B: t('guide_tbl.inch_n', { n: 2 }),
+  C: t('guide_tbl.inch_n', { n: 3 }),
+  D: t('guide_tbl.inch_n', { n: 4 }),
+  DD: t('guide_tbl.inch_n', { n: 5 }),
+  E: t('guide_tbl.inch_n', { n: 6 }),
+  F: t('guide_tbl.inch_n', { n: 7 }),
+  FF: t('guide_tbl.inch_n', { n: 8 }),
+  G: t('guide_tbl.inch_n', { n: 9 }),
+};
+
+const ukCupTbodyHtml = `<tbody class="divide-y divide-hairline">
+${CUP_CONVERSION_MATRIX.map(
+  (row) => `<tr class="hover:bg-canvas-soft-1 transition-colors">
+  <td class="py-2 px-3 font-semibold text-ink">${esc(inchMap[row.uk] || t('guide_tbl.inch_10p'))}</td>
+  <td class="py-2 px-3 font-semibold text-primary">${esc(row.uk)}</td>
+  <td class="py-2 px-3 font-semibold text-ink">${esc(row.us)}</td>
+  <td class="py-2 px-3 font-semibold text-ink">${esc(row.eu)}</td>
+  <td class="py-2 px-3 font-semibold text-ink">${esc(row.uk)}</td>
+</tr>`
+).join('\n')}
+</tbody>`;
+
+const converterBandTbodyHtml = `<tbody class="divide-y divide-hairline">
+${BAND_CONVERSION_MATRIX.map(
+  (row) => `<tr class="hover:bg-canvas-soft-2/50 transition-colors">
+  <td class="py-3 px-4 font-semibold text-primary">${esc(t('conv.val_in', { val: row.us }))}</td>
+  <td class="py-3 px-4 font-semibold text-ink">${esc(t('conv.val_cm', { val: row.eu }))}</td>
+  <td class="py-3 px-4 font-semibold text-ink">${esc(t('conv.val_cm', { val: row.fr }))}</td>
+  <td class="py-3 px-4 font-semibold text-ink">${esc(t('guide_tbl.size_n', { val: row.au }))}</td>
+</tr>`
+).join('\n')}
+</tbody>`;
+
+let renderedHtml = localizeHtmlInternalLinks(page.contentHtml, currentLang)
+  .replace(/<div data-bsc-faqs="true"><\/div>/g, faqItemsHtml)
+  .replace(/<div data-bsc-slot="faqs"><\/div>/g, faqItemsHtml)
+  .replace(/<tbody data-bsc-slot="eu-band-rows"><\/tbody>/g, euBandTbodyHtml)
+  .replace(/<tbody data-bsc-slot="uk-cup-rows"><\/tbody>/g, ukCupTbodyHtml)
+  .replace(/<tbody data-bsc-slot="converter-band-rows"><\/tbody>/g, converterBandTbodyHtml);
+
+const TOP_WIDGET_REGEX = /(<div data-bsc-slot="(?:fit-problem-cards|chart-interactive-matrix|converter-widget|sister-widget)"><\/div>)/g;
+const segments = renderedHtml.split(TOP_WIDGET_REGEX);
+
+const faqSchema =
+  page.faqs && page.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: page.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      }
+    : null;
+---
+
+<Layout title={page.title} description={page.description}>
+  {faqSchema && <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />}
+  <Header />
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 md:py-16">
+    <Breadcrumbs items={page.breadcrumbs} />
+
+    {segments.map((seg) => {
+      if (!seg) return null;
+      if (seg === '<div data-bsc-slot="fit-problem-cards"></div>') {
+        const problems = page.fitProblems || [];
+        return (
+          <div class="space-y-6 mb-12">
+            {problems.map((item, idx) => (
+              <section id={item.id} class="bg-surface border border-hairline rounded-2xl p-5 sm:p-8 shadow-xs scroll-mt-24 transition-all duration-200 hover:border-hairline-strong">
+                <div class="flex items-start justify-between gap-4 mb-3">
+                  <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-canvas-soft-2 border border-hairline flex items-center justify-center text-primary font-bold text-xs">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <h2 class="text-lg sm:text-xl font-bold text-ink">{item.title}</h2>
+                  </div>
+                  <a href={translatePath(item.linkUrl)} class="text-xs font-bold text-primary hover:underline">{t('fg_hub.read_full')}</a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm my-4">
+                  <div class="p-4 bg-canvas-soft-2/60 border border-hairline rounded-xl">
+                    <span class="font-bold text-primary uppercase tracking-wider text-[11px] block mb-1">{t('fg_hub.symptom_cause')}</span>
+                    <p class="text-body leading-relaxed mb-2 font-medium">{item.symptom}</p>
+                    <p class="text-mute leading-relaxed">{item.cause}</p>
+                  </div>
+
+                  <div class="p-4 bg-canvas-soft-2/60 border border-hairline rounded-xl flex flex-col justify-between">
+                    <div>
+                      <span class="font-bold text-ink uppercase tracking-wider text-[11px] block mb-1">{t('fg_hub.recommended_fix')}</span>
+                      <p class="text-body leading-relaxed">{item.solution}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-hairline flex justify-end">
+                      <a href={translatePath(item.linkUrl)} class="text-xs font-bold text-primary hover:underline flex items-center gap-1">
+                        <span>{item.linkText}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            ))}
+          </div>
+        );
+      }
+      if (seg === '<div data-bsc-slot="chart-interactive-matrix"></div>') {
+        return <ChartInteractiveMatrix />;
+      }
+      if (seg === '<div data-bsc-slot="converter-widget"></div>') {
+        return <ConverterWidget />;
+      }
+      if (seg === '<div data-bsc-slot="sister-widget"></div>') {
+        return <SisterWidget />;
+      }
+      return <Fragment set:html={seg} />;
+    })}
+
+    {section === 'specials' && pageKey === 'contact' && <ContactFormWidget />}
+  </main>
+  <Footer />
+</Layout>

@@ -1,189 +1,228 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import { htmlLangMap, ogLocaleMap } from '../i18n/ui';
+import {
+  getClientDictionary,
+  getHreflangAlternates,
+  getLangFromUrl,
+  stripLocalePrefix,
+  useTranslatedPath,
+  useTranslations,
+} from '../i18n/utils';
 
 interface Props {
-	title: string;
-	description?: string;
-	canonical?: string;
-	noindex?: boolean;
-	image?: string;
-	type?: string;
+  title: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  image?: string;
+  type?: string;
 }
 
-const { 
-	title, 
-	description = "Calculate your recommended bra size in seconds with our free, private calculator. Includes sister sizes, US/UK/EU international size conversion charts, and fit guidance.",
-	canonical,
-	noindex = false,
-	image = "https://brasizechecker.com/og-image.svg",
-	type = "website"
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
+const isRtl = currentLang === 'ar';
+const htmlLang = htmlLangMap[currentLang] || 'en';
+const ogLocale = ogLocaleMap[currentLang] || 'en_US';
+
+const {
+  title,
+  description = t('meta.home_desc'),
+  canonical,
+  noindex = false,
+  image = 'https://brasizechecker.com/og-image.svg',
+  type = 'website',
 } = Astro.props;
 
-// Generate canonical URL dynamically based on current path if not explicitly overridden
 let cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\.html$/, '');
 if (!cleanPath.endsWith('/')) {
-	cleanPath += '/';
+  cleanPath += '/';
 }
 const defaultCanonical = new URL(cleanPath, 'https://brasizechecker.com').toString();
 const canonicalURL = canonical || defaultCanonical;
 
-const isHomepage = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const basePath = stripLocalePrefix(cleanPath);
+const isHomepage = basePath === '/' || basePath === '';
+const hreflangAlternates = !noindex ? getHreflangAlternates(cleanPath, 'https://brasizechecker.com') : [];
+const clientDict = getClientDictionary(currentLang);
+const homeUrl = `https://brasizechecker.com${translatePath('/')}`;
 
-// Structured Data (JSON-LD Graph)
 const schemaGraph: any[] = [
-	{
-		"@type": "WebSite",
-		"@id": "https://brasizechecker.com/#website",
-		"url": "https://brasizechecker.com",
-		"name": "BraSizeChecker",
-		"description": "An independent tool for finding and understanding your recommended bra size.",
-		"publisher": {
-			"@id": "https://brasizechecker.com/#organization"
-		}
-	},
-	{
-		"@type": "Organization",
-		"@id": "https://brasizechecker.com/#organization",
-		"name": "BraSizeChecker",
-		"url": "https://brasizechecker.com",
-		"logo": {
-			"@type": "ImageObject",
-			"url": "https://brasizechecker.com/logo.png",
-			"width": 1024,
-			"height": 1024
-		}
-	},
-	{
-		"@type": "WebPage",
-		"@id": `${canonicalURL}#webpage`,
-		"url": canonicalURL,
-		"name": title,
-		"description": description,
-		"isPartOf": {
-			"@id": "https://brasizechecker.com/#website"
-		}
-	}
+  {
+    '@type': 'WebSite',
+    '@id': 'https://brasizechecker.com/#website',
+    url: 'https://brasizechecker.com',
+    name: t('meta.site_name'),
+    inLanguage: htmlLang,
+    description: t('footer.tagline'),
+    publisher: {
+      '@id': 'https://brasizechecker.com/#organization',
+    },
+  },
+  {
+    '@type': 'Organization',
+    '@id': 'https://brasizechecker.com/#organization',
+    name: t('meta.site_name'),
+    url: 'https://brasizechecker.com',
+    logo: {
+      '@type': 'ImageObject',
+      url: 'https://brasizechecker.com/logo.png',
+      width: 1024,
+      height: 1024,
+    },
+  },
+  {
+    '@type': 'WebPage',
+    '@id': `${canonicalURL}#webpage`,
+    url: canonicalURL,
+    name: title,
+    description: description,
+    inLanguage: htmlLang,
+    isPartOf: {
+      '@id': 'https://brasizechecker.com/#website',
+    },
+  },
 ];
 
-// Add WebApplication schema on homepage
 if (isHomepage) {
-	schemaGraph.push({
-		"@type": "WebApplication",
-		"@id": "https://brasizechecker.com/#calculator-app",
-		"name": "Bra Size Calculator",
-		"url": "https://brasizechecker.com",
-		"applicationCategory": "HealthApplication",
-		"operatingSystem": "All",
-		"offers": {
-			"@type": "Offer",
-			"price": "0",
-			"priceCurrency": "USD"
-		},
-		"description": "Free, private bra size calculator that calculates baseline bra sizes, sister sizes, and international conversions."
-	});
+  schemaGraph.push({
+    '@type': 'WebApplication',
+    '@id': `${canonicalURL}#calculator-app`,
+    name: t('nav.calculator'),
+    url: canonicalURL,
+    inLanguage: htmlLang,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'All',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    description: description,
+  });
 }
 
-// Add BreadcrumbList schema on indexable subpages
 if (!isHomepage && !noindex) {
-	const pageName = title.split('—')[0].split('|')[0].trim();
-	schemaGraph.push({
-		"@type": "BreadcrumbList",
-		"@id": `${canonicalURL}#breadcrumb`,
-		"itemListElement": [
-			{
-				"@type": "ListItem",
-				"position": 1,
-				"name": "Home",
-				"item": "https://brasizechecker.com"
-			},
-			{
-				"@type": "ListItem",
-				"position": 2,
-				"name": pageName,
-				"item": canonicalURL
-			}
-		]
-	});
+  const pageName = title.split('—')[0].split('|')[0].trim();
+  schemaGraph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalURL}#breadcrumb`,
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: t('breadcrumbs.home'),
+        item: homeUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: pageName,
+        item: canonicalURL,
+      },
+    ],
+  });
 }
 
 const jsonLdData = {
-	"@context": "https://schema.org",
-	"@graph": schemaGraph
+  '@context': 'https://schema.org',
+  '@graph': schemaGraph,
 };
 ---
 
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="description" content={description} />
-		{noindex && <meta name="robots" content="noindex, nofollow" />}
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="theme-color" content="#FAF7F4" />
-		<!-- Favicon & Touch Icons for Google Search and all Browsers -->
-		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-		<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-		<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
-		<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
-		<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png" />
-		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-		<link rel="manifest" href="/site.webmanifest" />
-		<meta name="generator" content={Astro.generator} />
-		<meta name="msvalidate.01" content="1F7EB46675900FDE533DDDA7125754E4" />
-		<link rel="canonical" href={canonicalURL} />
-		<link rel="alternate" type="application/rss+xml" title="BraSizeChecker RSS Feed" href="https://brasizechecker.com/rss.xml" />
-		<link rel="dns-prefetch" href="https://unpkg.com" />
-		<ClientRouter />
-		<title>{title}</title>
+<html lang={htmlLang} dir={isRtl ? 'rtl' : 'ltr'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAF7F4" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="msvalidate.01" content="1F7EB46675900FDE533DDDA7125754E4" />
+    <link rel="canonical" href={canonicalURL} />
+    {hreflangAlternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    <link rel="alternate" type="application/rss+xml" title={t('meta.rss_title')} href="https://brasizechecker.com/rss.xml" />
+    <link rel="dns-prefetch" href="https://unpkg.com" />
+    <ClientRouter />
+    <title>{title}</title>
 
-		<!-- Open Graph / Facebook / WhatsApp Metadata -->
-		<meta property="og:site_name" content="BraSizeChecker" />
-		<meta property="og:type" content={type} />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
-		<meta property="og:url" content={canonicalURL} />
-		<meta property="og:image" content={image} />
+    <meta property="og:site_name" content={t('meta.site_name')} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={image} />
 
-		<!-- Twitter Card Metadata -->
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={title} />
-		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
 
-		<slot name="head" />
+    <slot name="head" />
 
-		<script type="application/ld+json" set:html={JSON.stringify(jsonLdData)} />
-		<script is:inline>
-			const applyTheme = () => {
-				const theme = (() => {
-					if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-						return localStorage.getItem('theme');
-					}
-					if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-						return 'dark';
-					}
-					return 'light';
-				})();
-				
-				if (theme === 'dark') {
-					document.documentElement.classList.add('dark');
-				} else {
-					document.documentElement.classList.remove('dark');
-				}
-			};
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLdData)} />
+    <script is:inline define:vars={{ clientDict, currentLang, htmlLang, isRtl }}>
+      window.__BSC_I18N__ = { lang: currentLang, htmlLang: htmlLang, dir: isRtl ? 'rtl' : 'ltr', dict: clientDict };
+      window.bscT = function (key, vars) {
+        var dict = (window.__BSC_I18N__ && window.__BSC_I18N__.dict) || {};
+        var str = dict[key] !== undefined ? dict[key] : key;
+        if (vars && typeof vars === 'object') {
+          str = str.replace(/\{(\w+)\}/g, function (_, k) {
+            return vars[k] !== undefined ? String(vars[k]) : '{' + k + '}';
+          });
+        }
+        return str;
+      };
+      try { localStorage.setItem('lang', currentLang); } catch (e) {}
+    </script>
+    <script is:inline>
+      const applyThemeAndLocale = () => {
+        const theme = (() => {
+          if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+            return localStorage.getItem('theme');
+          }
+          if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return 'dark';
+          }
+          return 'light';
+        })();
 
-			applyTheme();
-			document.addEventListener('astro:after-swap', applyTheme);
-		</script>
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
 
-		<!-- Google AdSense -->
-		<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5576608603923233" crossorigin="anonymous"></script>
-	</head>
-	<body class="antialiased min-h-screen flex flex-col selection:bg-primary selection:text-on-primary">
-		<slot />
-	</body>
+        if (window.__BSC_I18N__) {
+          document.documentElement.lang = window.__BSC_I18N__.htmlLang || 'en';
+          document.documentElement.dir = window.__BSC_I18N__.dir || 'ltr';
+        }
+      };
+
+      applyThemeAndLocale();
+      document.addEventListener('astro:after-swap', applyThemeAndLocale);
+    </script>
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5576608603923233" crossorigin="anonymous"></script>
+  </head>
+  <body class="antialiased min-h-screen flex flex-col selection:bg-primary selection:text-on-primary">
+    <slot />
+  </body>
 </html>

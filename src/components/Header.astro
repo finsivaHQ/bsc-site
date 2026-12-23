@@ -1,59 +1,153 @@
 ---
+import { languages, shortLangLabelMap, type UiLocale } from '../i18n/ui';
+import {
+  getLangFromUrl,
+  isLocalizedCorePath,
+  stripLocalePrefix,
+  useTranslatedPath,
+  useTranslations,
+} from '../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
+const currentBase = stripLocalePrefix(Astro.url.pathname);
+const homeUrl = translatePath('/');
+const canUseLocalizedUrls = isLocalizedCorePath(currentBase);
+
+const languageOptions = (Object.entries(languages) as Array<[UiLocale, string]>).map(
+  ([locCode, label]) => ({
+    locCode,
+    label,
+    targetUrl: translatePath(currentBase, locCode),
+    isSelected: locCode === currentLang,
+  })
+);
 ---
+
 <header class="sticky top-0 z-50 bg-canvas/95 backdrop-blur-md border-b border-hairline h-16 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
-  <div class="max-w-6xl mx-auto h-full flex items-center justify-between">
-    <div class="flex items-center gap-2">
-      <a href="/" class="flex items-center gap-2.5 text-ink font-bold text-xl tracking-tight hover:opacity-90 transition-opacity">
+  <div class="max-w-6xl mx-auto h-full flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 shrink-0">
+      <a href={homeUrl} class="flex items-center gap-2.5 text-ink font-bold text-xl tracking-tight hover:opacity-90 transition-opacity">
         <img src="/logo.png" alt="BraSizeChecker Logo" class="w-8 h-8 rounded-lg object-contain" width="32" height="32" />
-        <span>BraSize<span class="text-primary font-medium">Checker</span></span>
+        <span translate="no">BraSize<span class="text-primary font-medium">Checker</span></span>
       </a>
     </div>
 
     <!-- Desktop Nav -->
-    <nav class="hidden md:flex items-center gap-7">
-      <a href="/#calculator" class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2">
-        Calculator
-        <span class="active-indicator hidden absolute bottom-0 left-0 w-full h-[2px] bg-accent rounded-full"></span>
+    <nav class="hidden lg:flex items-center gap-6" aria-label={t('nav.main_label')}>
+      <a href={`${homeUrl}#calculator`} class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2 whitespace-nowrap">
+        {t('nav.calculator')}
+        <span class="active-indicator hidden absolute bottom-0 inset-x-0 h-[2px] bg-accent rounded-full"></span>
       </a>
-      <a href="/size/" class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2">
-        Size Database
-        <span class="active-indicator hidden absolute bottom-0 left-0 w-full h-[2px] bg-accent rounded-full"></span>
+      <a href={translatePath('/size/')} class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2 whitespace-nowrap">
+        {t('nav.size_database')}
+        <span class="active-indicator hidden absolute bottom-0 inset-x-0 h-[2px] bg-accent rounded-full"></span>
       </a>
-      <a href="/bra-size-chart/" class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2">
-        Size Chart
-        <span class="active-indicator hidden absolute bottom-0 left-0 w-full h-[2px] bg-accent rounded-full"></span>
+      <a href={translatePath('/bra-size-chart/')} class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2 whitespace-nowrap">
+        {t('nav.size_chart')}
+        <span class="active-indicator hidden absolute bottom-0 inset-x-0 h-[2px] bg-accent rounded-full"></span>
       </a>
-      <a href="/how-to-measure/" class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2">
-        How to Measure
-        <span class="active-indicator hidden absolute bottom-0 left-0 w-full h-[2px] bg-accent rounded-full"></span>
+      <a href={translatePath('/how-to-measure/')} class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2 whitespace-nowrap">
+        {t('nav.how_to_measure')}
+        <span class="active-indicator hidden absolute bottom-0 inset-x-0 h-[2px] bg-accent rounded-full"></span>
       </a>
-      <a href="/fit-guide/" class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2">
-        Fit Guide
-        <span class="active-indicator hidden absolute bottom-0 left-0 w-full h-[2px] bg-accent rounded-full"></span>
+      <a href={translatePath('/fit-guide/')} class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2 whitespace-nowrap">
+        {t('nav.fit_guide')}
+        <span class="active-indicator hidden absolute bottom-0 inset-x-0 h-[2px] bg-accent rounded-full"></span>
       </a>
-      <a href="/blog/" class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2">
-        Blog
-        <span class="active-indicator hidden absolute bottom-0 left-0 w-full h-[2px] bg-accent rounded-full"></span>
+      <a href={translatePath('/blog/')} class="nav-link text-sm text-body hover:text-primary transition-colors font-medium relative py-2 whitespace-nowrap">
+        {t('nav.blog')}
+        <span class="active-indicator hidden absolute bottom-0 inset-x-0 h-[2px] bg-accent rounded-full"></span>
       </a>
     </nav>
 
-    <div class="flex items-center gap-2 sm:gap-3">
+    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <!-- Language Selector -->
+      <div class="relative" id="bsc-lang-switcher">
+        <button
+          id="bsc-lang-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 h-10 sm:h-11 px-3 rounded-full border border-hairline bg-surface text-xs font-semibold text-ink hover:border-accent hover:text-primary transition-colors shadow-xs cursor-pointer"
+          aria-expanded="false"
+          aria-haspopup="menu"
+          aria-controls="bsc-lang-menu"
+          aria-label={t('header.select_language')}
+        >
+          <svg class="w-4 h-4 text-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+          </svg>
+          <span id="bsc-lang-label">{shortLangLabelMap[currentLang]}</span>
+          <svg id="bsc-lang-chevron" class="w-3.5 h-3.5 text-mute transition-transform duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div
+          id="bsc-lang-menu"
+          class="hidden absolute end-0 top-full mt-2 w-56 rounded-2xl bg-surface border border-hairline p-2 shadow-xl z-50"
+          role="menu"
+          aria-label={t('header.select_language')}
+        >
+          <div class="px-1 pb-2">
+            <input
+              type="search"
+              id="bsc-lang-search"
+              placeholder={t('header.filter_language')}
+              aria-label={t('header.filter_language')}
+              class="w-full rounded-xl border border-hairline bg-canvas px-3 py-1.5 text-xs text-ink placeholder:text-mute focus:outline-none focus:border-accent"
+            />
+          </div>
+          <div class="max-h-64 overflow-y-auto space-y-0.5 text-xs">
+            {languageOptions.map(({ locCode, label, targetUrl, isSelected }) => (
+              <a
+                href={targetUrl}
+                role="menuitemradio"
+                aria-checked={String(isSelected)}
+                data-lang={locCode}
+                data-locale-url={canUseLocalizedUrls ? targetUrl : ''}
+                data-is-localized-route={String(canUseLocalizedUrls)}
+                class={`bsc-lang-option flex items-center justify-between w-full text-start px-3 py-2 rounded-xl font-medium transition-colors ${
+                  isSelected
+                    ? 'bg-primary/10 text-primary font-semibold'
+                    : 'text-body hover:text-ink hover:bg-canvas-soft-2'
+                }`}
+              >
+                <span>{label}</span>
+                {isSelected && <span aria-hidden="true">✓</span>}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <!-- Theme Toggle Button (Min 44px touch target) -->
-      <button id="theme-toggle" class="w-11 h-11 rounded-full border border-hairline bg-surface flex items-center justify-center text-ink hover:border-accent hover:text-primary transition-colors shadow-xs cursor-pointer" aria-label="Toggle Theme">
-        <!-- Sun icon -->
-        <svg id="theme-icon-light" class="hidden dark:block w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
-        <!-- Moon icon -->
-        <svg id="theme-icon-dark" class="block dark:hidden w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <button
+        id="theme-toggle"
+        type="button"
+        class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-hairline bg-surface flex items-center justify-center text-ink hover:border-accent hover:text-primary transition-colors shadow-xs cursor-pointer"
+        aria-label={t('header.toggle_theme')}
+        title={t('header.toggle_theme')}
+      >
+        <svg id="theme-icon-light" class="hidden dark:block w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+        <svg id="theme-icon-dark" class="block dark:hidden w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
 
-      <!-- Mobile Menu Hamburger Button (Min 44px touch target) -->
-      <button id="mobile-menu-toggle" class="md:hidden w-11 h-11 rounded-full border border-hairline bg-surface flex items-center justify-center text-ink hover:text-primary transition-colors shadow-xs cursor-pointer" aria-label="Toggle Mobile Menu" aria-expanded="false">
-        <svg id="menu-icon-open" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Mobile Menu Hamburger Button -->
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        class="lg:hidden w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-hairline bg-surface flex items-center justify-center text-ink hover:text-primary transition-colors shadow-xs cursor-pointer"
+        aria-label={t('header.toggle_menu')}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg id="menu-icon-open" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="3" y1="12" x2="21" y2="12"></line>
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="18" x2="21" y2="18"></line>
         </svg>
-        <svg id="menu-icon-close" class="hidden w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg id="menu-icon-close" class="hidden w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
@@ -62,25 +156,25 @@
   </div>
 
   <!-- Mobile Drawer Menu -->
-  <div id="mobile-menu" class="hidden md:hidden absolute top-16 left-0 right-0 bg-surface/98 border-b border-hairline shadow-lg backdrop-blur-lg px-6 py-6 transition-all duration-200">
-    <nav class="flex flex-col space-y-3">
-      <a href="/#calculator" class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
-        Calculator
+  <div id="mobile-menu" class="hidden lg:hidden absolute top-16 inset-x-0 bg-surface/98 border-b border-hairline shadow-lg backdrop-blur-lg px-6 py-6 transition-all duration-200">
+    <nav class="flex flex-col space-y-3" aria-label={t('nav.main_label')}>
+      <a href={`${homeUrl}#calculator`} class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
+        {t('nav.calculator')}
       </a>
-      <a href="/size/" class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
-        Size Database
+      <a href={translatePath('/size/')} class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
+        {t('nav.size_database')}
       </a>
-      <a href="/bra-size-chart/" class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
-        Size Chart
+      <a href={translatePath('/bra-size-chart/')} class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
+        {t('nav.size_chart')}
       </a>
-      <a href="/how-to-measure/" class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
-        How to Measure
+      <a href={translatePath('/how-to-measure/')} class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
+        {t('nav.how_to_measure')}
       </a>
-      <a href="/fit-guide/" class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
-        Fit Guide
+      <a href={translatePath('/fit-guide/')} class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
+        {t('nav.fit_guide')}
       </a>
-      <a href="/blog/" class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
-        Blog
+      <a href={translatePath('/blog/')} class="mobile-nav-link text-base font-semibold text-ink hover:text-primary py-2.5 px-3 rounded-lg hover:bg-canvas-soft-2 transition-colors">
+        {t('nav.blog')}
       </a>
     </nav>
   </div>
@@ -91,12 +185,73 @@
     const header = document.querySelector('header');
     if (!header || header.dataset.bound === '1') return;
     header.dataset.bound = '1';
+
     const themeToggleBtn = document.getElementById('theme-toggle');
     const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
     const mobileMenu = document.getElementById('mobile-menu');
     const menuIconOpen = document.getElementById('menu-icon-open');
     const menuIconClose = document.getElementById('menu-icon-close');
     const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+    const langBtn = document.getElementById('bsc-lang-btn');
+    const langMenu = document.getElementById('bsc-lang-menu');
+    const langChevron = document.getElementById('bsc-lang-chevron');
+    const langSearch = document.getElementById('bsc-lang-search') as HTMLInputElement | null;
+    const langOptions = langMenu ? langMenu.querySelectorAll('.bsc-lang-option') : [];
+
+    function closeLangMenu() {
+      if (langMenu && !langMenu.classList.contains('hidden')) {
+        langMenu.classList.add('hidden');
+        langChevron?.classList.remove('rotate-180');
+        langBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    if (langBtn && langMenu) {
+      langBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opening = langMenu.classList.contains('hidden');
+        langMenu.classList.toggle('hidden', !opening);
+        langChevron?.classList.toggle('rotate-180', opening);
+        langBtn.setAttribute('aria-expanded', String(opening));
+        if (opening && langSearch) langSearch.focus();
+      });
+
+      langMenu.addEventListener('click', (e) => e.stopPropagation());
+
+      langOptions.forEach((opt) => {
+        opt.addEventListener('click', (e) => {
+          const l = opt.getAttribute('data-lang') || 'en';
+          const targetUrl = opt.getAttribute('data-locale-url') || opt.getAttribute('href');
+          const isLoc = opt.getAttribute('data-is-localized-route') === 'true';
+          try { localStorage.setItem('lang', l); } catch (_) {}
+          closeLangMenu();
+          if (isLoc && targetUrl) {
+            e.preventDefault();
+            window.location.href = targetUrl + (window.location.hash || '');
+          }
+        });
+      });
+
+      if (langSearch) {
+        langSearch.addEventListener('input', () => {
+          const q = langSearch.value.toLowerCase().trim();
+          langOptions.forEach((opt) => {
+            const txt = (opt.textContent || '').toLowerCase();
+            (opt as HTMLElement).style.display = !q || txt.includes(q) ? '' : 'none';
+          });
+        });
+      }
+    }
+
+    document.addEventListener('click', () => closeLangMenu());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const wasOpen = langMenu && !langMenu.classList.contains('hidden');
+        closeLangMenu();
+        if (wasOpen && langBtn) langBtn.focus();
+      }
+    });
 
     if (themeToggleBtn) {
       themeToggleBtn.addEventListener('click', () => {
@@ -111,7 +266,6 @@
       });
     }
 
-    // Mobile menu toggle
     if (mobileMenuToggle && mobileMenu) {
       mobileMenuToggle.addEventListener('click', () => {
         const isExpanded = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
@@ -121,7 +275,7 @@
         menuIconClose?.classList.toggle('hidden');
       });
 
-      mobileNavLinks.forEach(link => {
+      mobileNavLinks.forEach((link) => {
         link.addEventListener('click', () => {
           mobileMenu.classList.add('hidden');
           mobileMenuToggle.setAttribute('aria-expanded', 'false');
@@ -131,32 +285,35 @@
       });
     }
 
-    // Active section observer for nav links
     const sections = document.querySelectorAll('section[id]');
     const navLinks = document.querySelectorAll('.nav-link');
 
     if (sections.length > 0 && navLinks.length > 0) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const id = entry.target.getAttribute('id');
-            navLinks.forEach(link => {
-              const indicator = link.querySelector('.active-indicator');
-              if (link.getAttribute('href') === `#${id}` || link.getAttribute('href') === `/#${id}`) {
-                link.classList.add('text-ink');
-                link.classList.remove('text-body');
-                indicator?.classList.remove('hidden');
-              } else {
-                link.classList.remove('text-ink');
-                link.classList.add('text-body');
-                indicator?.classList.add('hidden');
-              }
-            });
-          }
-        });
-      }, { threshold: 0.3 });
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              navLinks.forEach((link) => {
+                const indicator = link.querySelector('.active-indicator');
+                const href = link.getAttribute('href') || '';
+                if (href.endsWith(`#${id}`)) {
+                  link.classList.add('text-ink');
+                  link.classList.remove('text-body');
+                  indicator?.classList.remove('hidden');
+                } else {
+                  link.classList.remove('text-ink');
+                  link.classList.add('text-body');
+                  indicator?.classList.add('hidden');
+                }
+              });
+            }
+          });
+        },
+        { threshold: 0.3 }
+      );
 
-      sections.forEach(section => observer.observe(section));
+      sections.forEach((section) => observer.observe(section));
     }
   }
 

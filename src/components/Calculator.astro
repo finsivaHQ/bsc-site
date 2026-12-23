@@ -1,35 +1,40 @@
 ---
-import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MATRIX } from '../utils/braSizing';
+import { getLangFromUrl, useTranslatedPath, useTranslations } from '../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
+const homeUrl = translatePath('/');
 ---
 
 <section id="calculator" class="py-8 sm:py-12 md:py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
   <!-- Hero / Header inside calculator area -->
   <div class="text-center mb-8 md:mb-12">
     <span class="inline-block py-1.5 px-4 rounded-full bg-canvas-soft-2 border border-hairline text-xs font-semibold uppercase tracking-widest text-primary mb-4 shadow-2xs">
-      BRA SIZE CALCULATOR
+      {t('calc.badge')}
     </span>
     <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-ink tracking-tight mb-4">
-      Bra Size Calculator — Find Your Perfect Fit.
+      {t('calc.h1')}
     </h1>
     <p class="text-sm sm:text-base md:text-lg text-body max-w-2xl mx-auto leading-relaxed mb-6">
-      Enter your bust and underbust measurements to get your recommended starting size, sister sizes, and international equivalents.
+      {t('calc.lead')}
     </p>
 
     <!-- Trust Row -->
     <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-medium text-mute">
       <span class="flex items-center gap-1.5">
         <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-        Free
+        {t('calc.trust_free')}
       </span>
       <span class="text-hairline-strong">•</span>
       <span class="flex items-center gap-1.5">
         <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-        No signup
+        {t('calc.trust_nosignup')}
       </span>
       <span class="text-hairline-strong">•</span>
       <span class="flex items-center gap-1.5">
         <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-        Easy to use
+        {t('calc.trust_easy')}
       </span>
     </div>
   </div>
@@ -40,33 +45,33 @@ import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MAT
       <!-- Step 1: Unit Toggle -->
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-hairline">
         <div>
-          <span class="text-xs font-bold text-primary uppercase tracking-wider block mb-0.5">Step 1</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-ink">Enter Your Measurements</h2>
+          <span class="text-xs font-bold text-primary uppercase tracking-wider block mb-0.5">{t('calc.step1_badge')}</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-ink">{t('calc.step1_heading')}</h2>
         </div>
         <div class="flex bg-canvas-soft-2 rounded-xl p-1 border border-hairline w-full sm:w-auto">
           <button type="button" id="unit-in" class="unit-btn active flex-1 sm:flex-none h-11 px-4 py-2.5 text-sm font-semibold rounded-lg bg-primary text-on-primary shadow-xs transition-all duration-200 cursor-pointer">
-            Inches (in)
+            {t('calc.unit_in_btn')}
           </button>
           <button type="button" id="unit-cm" class="unit-btn flex-1 sm:flex-none h-11 px-4 py-2.5 text-sm font-semibold rounded-lg text-body hover:text-ink transition-all duration-200 cursor-pointer">
-            Centimeters (cm)
+            {t('calc.unit_cm_btn')}
           </button>
         </div>
       </div>
 
       <!-- Privacy Trust Badge -->
       <div class="flex items-center gap-2 mb-6 bg-canvas-soft-2/80 border border-hairline py-2 px-3.5 rounded-xl w-full sm:w-fit text-xs text-body leading-snug">
-        <span class="text-sm flex-shrink-0">🔒</span>
-        <span><strong class="text-ink font-semibold">Your measurements stay private.</strong> Calculated locally in your browser and never stored.</span>
+        <span class="text-sm flex-shrink-0" aria-hidden="true">🔒</span>
+        <span><strong class="text-ink font-semibold">{t('calc.privacy_strong')}</strong> {t('calc.privacy_text')}</span>
       </div>
 
       <!-- Accessible Inline Error Box -->
       <div id="calculator-error" class="hidden mb-6 p-4 rounded-xl bg-accent/15 border border-accent/40 text-ink text-sm font-medium flex items-center gap-3" role="alert" aria-live="polite">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-primary flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-primary flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
-        <span id="calculator-error-text">Please enter valid measurements.</span>
+        <span id="calculator-error-text">{t('calc.err_default')}</span>
       </div>
 
       <!-- Inputs: Step 2 & Step 3 -->
@@ -74,190 +79,183 @@ import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MAT
         <!-- Step 2: Underbust -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="underbust" class="block text-sm font-semibold text-ink">Step 2: Underbust (Band Size)</label>
-            <a href="/#how-to-measure" class="text-xs text-primary font-medium hover:underline">How to measure &rarr;</a>
+            <label for="underbust" class="block text-sm font-semibold text-ink">{t('calc.step1_label')}</label>
+            <a href={`${homeUrl}#how-to-measure`} class="text-xs text-primary font-medium hover:underline">{t('calc.how_to_link')}</a>
           </div>
-          <p class="text-xs text-mute mb-3">Measure snugly around your ribcage, directly under your bust.</p>
+          <p class="text-xs text-mute mb-3">{t('calc.step1_hint')}</p>
           <div class="relative">
-            <input 
-              type="number" 
-              id="underbust" 
-              inputmode="decimal" 
+            <input
+              type="number"
+              id="underbust"
+              inputmode="decimal"
               step="any"
               min="0"
-              placeholder="e.g. 32" 
-              class="w-full bg-surface border border-hairline rounded-xl h-13 px-4 pr-12 text-base text-ink placeholder:text-mute/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all duration-200"
+              placeholder={t('calc.ph_underbust_in')}
+              class="w-full bg-surface border border-hairline rounded-xl h-13 px-4 pe-12 text-base text-ink placeholder:text-mute/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all duration-200"
             />
-            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-mute text-sm font-medium unit-label pointer-events-none">in</span>
+            <span class="absolute end-4 top-1/2 -translate-y-1/2 text-mute text-sm font-medium unit-label pointer-events-none">{t('calc.unit_in_short')}</span>
           </div>
         </div>
 
         <!-- Step 3: Bust -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="overbust" class="block text-sm font-semibold text-ink">Step 3: Bust Size</label>
-            <a href="/#how-to-measure" class="text-xs text-primary font-medium hover:underline">How to measure &rarr;</a>
+            <label for="overbust" class="block text-sm font-semibold text-ink">{t('calc.step2_label')}</label>
+            <a href={`${homeUrl}#how-to-measure`} class="text-xs text-primary font-medium hover:underline">{t('calc.how_to_link')}</a>
           </div>
-          <p class="text-xs text-mute mb-3">Measure loosely around the fullest part of your bust.</p>
+          <p class="text-xs text-mute mb-3">{t('calc.step2_hint')}</p>
           <div class="relative">
-            <input 
-              type="number" 
-              id="overbust" 
-              inputmode="decimal" 
+            <input
+              type="number"
+              id="overbust"
+              inputmode="decimal"
               step="any"
               min="0"
-              placeholder="e.g. 35" 
-              class="w-full bg-surface border border-hairline rounded-xl h-13 px-4 pr-12 text-base text-ink placeholder:text-mute/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all duration-200"
+              placeholder={t('calc.ph_overbust_in')}
+              class="w-full bg-surface border border-hairline rounded-xl h-13 px-4 pe-12 text-base text-ink placeholder:text-mute/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all duration-200"
             />
-            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-mute text-sm font-medium unit-label pointer-events-none">in</span>
+            <span class="absolute end-4 top-1/2 -translate-y-1/2 text-mute text-sm font-medium unit-label pointer-events-none">{t('calc.unit_in_short')}</span>
           </div>
         </div>
       </div>
 
       <!-- Calculate Primary CTA Button -->
       <div class="mb-2">
-        <button 
-          type="submit" 
-          id="calculate-btn" 
+        <button
+          type="submit"
+          id="calculate-btn"
           class="w-full h-12 sm:h-13 bg-primary hover:bg-primary-hover active:translate-y-[1px] text-white font-bold text-base rounded-xl shadow-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
         >
-          Calculate My Bra Size
+          {t('calc.submit_btn')}
         </button>
       </div>
     </form>
 
     <!-- Dynamic Result Area -->
-    <div id="result-area" class="hidden bg-canvas-soft-2 border border-hairline rounded-2xl p-5 sm:p-8 md:p-10 mt-8 transition-all duration-300" role="region" aria-live="polite" aria-label="Calculated bra size recommendation">
+    <div id="result-area" class="hidden bg-canvas-soft-2 border border-hairline rounded-2xl p-5 sm:p-8 md:p-10 mt-8 transition-all duration-300" role="region" aria-live="polite" aria-label={t('calc.result_region_aria')}>
       <!-- Main Size Display Hero Card -->
       <div class="text-center mb-8 pb-8 border-b border-hairline relative">
-        <span class="inline-block text-xs font-bold text-primary uppercase tracking-widest mb-2">YOUR RECOMMENDED SIZE</span>
-        
-        <!-- Dominant Result Size -->
-        <div id="main-size" class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-ink tracking-tight my-2">
+        <span class="inline-block text-xs font-bold text-primary uppercase tracking-widest mb-2">{t('calc.result_eyebrow')}</span>
+
+        <div id="main-size" class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-ink tracking-tight my-2" dir="ltr">
           34C
         </div>
         <p id="size-system-label" class="text-xs sm:text-sm font-semibold text-body mb-4">
-          US / CA Sizing System
+          {t('calc.result_system')}
         </p>
-        
+
         <!-- Band & Cup Breakdown Chips -->
         <div class="flex items-center justify-center gap-3 mb-6">
           <span class="px-3.5 py-1.5 bg-surface border border-hairline rounded-full text-xs font-semibold text-ink shadow-2xs">
-            Band: <strong id="chip-band" class="text-primary font-bold">34</strong>
+            {t('calc.band_chip')} <strong id="chip-band" class="text-primary font-bold">34</strong>
           </span>
           <span class="px-3.5 py-1.5 bg-surface border border-hairline rounded-full text-xs font-semibold text-ink shadow-2xs">
-            Cup: <strong id="chip-cup" class="text-primary font-bold">C</strong>
+            {t('calc.cup_chip')} <strong id="chip-cup" class="text-primary font-bold">C</strong>
           </span>
         </div>
 
-        <!-- Result Action Bar (Copy & Recalculate) -->
+        <!-- Result Action Bar -->
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <button 
-            type="button" 
-            id="copy-size-btn" 
+          <button
+            type="button"
+            id="copy-size-btn"
             class="h-10 px-4 bg-surface hover:bg-canvas-soft-2 border border-hairline rounded-xl text-xs font-semibold text-ink transition-all duration-200 flex items-center gap-2 shadow-2xs cursor-pointer"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
-            <span id="copy-size-text">Copy Result</span>
+            <span id="copy-size-text">{t('calc.copy_result')}</span>
           </button>
-          
-          <button 
-            type="button" 
-            id="recalculate-btn" 
+
+          <button
+            type="button"
+            id="recalculate-btn"
             class="h-10 px-4 bg-surface hover:bg-canvas-soft-2 border border-hairline rounded-xl text-xs font-semibold text-body hover:text-ink transition-all duration-200 flex items-center gap-1.5 shadow-2xs cursor-pointer"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21.5 2v6h-6"></path>
               <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
             </svg>
-            <span>Recalculate</span>
+            <span>{t('calc.recalculate')}</span>
           </button>
         </div>
       </div>
 
-      <!-- Sister Sizes Section (3-Card Comparison) -->
+      <!-- Sister Sizes Section -->
       <div class="mb-8">
         <div class="mb-4">
-          <h3 class="text-base font-bold text-ink mb-1">Your Sister Sizes</h3>
-          <p class="text-xs text-body">Sister sizes have similar cup volume but different band measurements.</p>
+          <h3 class="text-base font-bold text-ink mb-1">{t('calc.sister_title')}</h3>
+          <p class="text-xs text-body">{t('calc.sister_subtitle')}</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left">
-          <!-- Card 1: Smaller Band -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-start">
           <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs flex flex-col justify-between">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-canvas-soft-2 border border-hairline text-[11px] font-semibold text-body mb-2">
-                Smaller Band &larr;
+                {t('calc.smaller_band')}
               </span>
-              <div id="sister-tight" class="text-2xl sm:text-3xl font-bold text-ink my-1">32D</div>
+              <div id="sister-tight" class="text-2xl sm:text-3xl font-bold text-ink my-1" dir="ltr">32D</div>
             </div>
             <p class="text-[11px] text-mute leading-snug mt-2 pt-2 border-t border-hairline/60">
-              If the band feels loose, try a smaller band size.
+              {t('calc.smaller_band_hint')}
             </p>
           </div>
 
-          <!-- Card 2: Current Size (Highlighted Focal Card) -->
           <div class="bg-canvas-soft-2 border-2 border-primary/40 rounded-xl p-4 text-center shadow-xs flex flex-col justify-between relative overflow-hidden">
-            <div class="absolute top-0 right-0 bg-primary text-on-primary text-[10px] font-bold px-2 py-0.5 rounded-bl-lg uppercase tracking-wider">
-              Recommended
+            <div class="absolute top-0 end-0 bg-primary text-on-primary text-[10px] font-bold px-2 py-0.5 rounded-bl-lg uppercase tracking-wider">
+              {t('calc.recommended_badge')}
             </div>
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-surface border border-hairline text-[11px] font-bold text-primary mb-2">
-                Your Baseline
+                {t('calc.baseline_badge')}
               </span>
-              <div id="sister-current" class="text-3xl sm:text-4xl font-bold text-ink my-1">34C</div>
+              <div id="sister-current" class="text-3xl sm:text-4xl font-bold text-ink my-1" dir="ltr">34C</div>
             </div>
             <p class="text-[11px] text-body font-medium leading-snug mt-2 pt-2 border-t border-hairline">
-              Starting point based on your measurements.
+              {t('calc.baseline_hint')}
             </p>
           </div>
 
-          <!-- Card 3: Larger Band -->
           <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs flex flex-col justify-between">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-canvas-soft-2 border border-hairline text-[11px] font-semibold text-body mb-2">
-                &rarr; Larger Band
+                {t('calc.larger_band')}
               </span>
-              <div id="sister-loose" class="text-2xl sm:text-3xl font-bold text-ink my-1">36B</div>
+              <div id="sister-loose" class="text-2xl sm:text-3xl font-bold text-ink my-1" dir="ltr">36B</div>
             </div>
             <p class="text-[11px] text-mute leading-snug mt-2 pt-2 border-t border-hairline/60">
-              If the band feels tight, try a larger band size.
+              {t('calc.larger_band_hint')}
             </p>
           </div>
         </div>
 
-        <!-- Educational Callout Box -->
         <div class="mt-4 p-4 bg-surface/70 border border-hairline rounded-xl text-xs text-body leading-relaxed">
-          <strong class="text-ink font-semibold block mb-1">What are sister sizes?</strong>
-          Sister sizes share the exact same cup volume capacity. If a <strong>34C</strong> feels too tight around your ribcage, moving to a <strong>36B</strong> gives you a looser band while keeping the same cup volume. Conversely, if <strong>34C</strong> feels too loose, moving to a <strong>32D</strong> tightens the band while maintaining cup volume.
+          <strong class="text-ink font-semibold block mb-1">{t('calc.what_are_sisters_title')}</strong>
+          {t('calc.what_are_sisters_body')}
         </div>
       </div>
 
       <!-- International Sizes Table -->
       <div class="mb-6">
-        <h3 class="text-xs font-bold text-primary uppercase tracking-wider mb-3">International Size Equivalents</h3>
+        <h3 class="text-xs font-bold text-primary uppercase tracking-wider mb-3">{t('calc.intl_heading')}</h3>
         <div class="overflow-x-auto -mx-2 px-2">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm text-body min-w-[280px]">
+          <table class="w-full text-start border-collapse text-xs sm:text-sm text-body min-w-[280px]">
             <thead>
               <tr class="border-b border-hairline text-ink bg-surface/50">
-                <th scope="col" class="py-2.5 px-3 font-semibold rounded-l-lg">Location</th>
-                <th scope="col" class="py-2.5 px-3 font-semibold">Band</th>
-                <th scope="col" class="py-2.5 px-3 font-semibold rounded-r-lg">Cup</th>
+                <th scope="col" class="py-2.5 px-3 font-semibold rounded-s-lg">{t('calc.th_location')}</th>
+                <th scope="col" class="py-2.5 px-3 font-semibold">{t('calc.th_band')}</th>
+                <th scope="col" class="py-2.5 px-3 font-semibold rounded-e-lg">{t('calc.th_cup')}</th>
               </tr>
             </thead>
             <tbody id="intl-table-body" class="divide-y divide-hairline">
-              <!-- Populated dynamically via JS -->
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Transparency Caveat Note -->
       <p class="text-xs text-mute leading-relaxed pt-4 border-t border-hairline">
-        * Your recommended size is based on the measurements you entered and is intended as a starting point. Fit can vary between brands, fabrics, and cup styles.
+        {t('calc.caveat')}
       </p>
     </div>
   </div>
@@ -266,21 +264,20 @@ import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MAT
   <div id="chart-section" class="bg-surface border border-hairline rounded-2xl shadow-sm p-4 sm:p-6 md:p-10 transition-colors duration-300">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-hairline">
       <div>
-        <h2 class="text-xl sm:text-2xl font-bold text-ink">Bra Size Converter Chart — US, UK, EU & International Sizes</h2>
-        <p class="text-xs sm:text-sm text-body mt-1">Bra sizing systems vary by country. Use this chart to compare common size labels across verified regions.</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink">{t('calc.chart_title')}</h2>
+        <p class="text-xs sm:text-sm text-body mt-1">{t('calc.chart_subtitle')}</p>
       </div>
 
-      <!-- Realtime Search Box -->
       <div class="w-full md:w-64 flex-shrink-0">
-        <label for="matrix-search" class="sr-only">Search size</label>
+        <label for="matrix-search" class="sr-only">{t('calc.search_label')}</label>
         <div class="relative">
-          <input 
-            type="text" 
-            id="matrix-search" 
-            placeholder="Search size (e.g. 34, DD, 75)..." 
-            class="w-full h-10 px-3.5 pl-9 bg-canvas border border-hairline rounded-xl text-xs text-ink placeholder:text-mute/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all duration-200"
+          <input
+            type="text"
+            id="matrix-search"
+            placeholder={t('calc.search_placeholder')}
+            class="w-full h-10 px-3.5 ps-9 bg-canvas border border-hairline rounded-xl text-xs text-ink placeholder:text-mute/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all duration-200"
           />
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-mute absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-mute absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
@@ -288,61 +285,55 @@ import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MAT
       </div>
     </div>
 
-    <!-- Band Conversion Matrix Table -->
     <h3 class="text-xs sm:text-sm font-bold text-primary uppercase tracking-wider mb-3 flex items-center justify-between">
-      <span>Band Conversion Matrix</span>
+      <span>{t('calc.band_matrix')}</span>
       <span class="text-[11px] text-mute font-normal">US / UK / EU / FR / AU / JP / IN / HK / KR / SG</span>
     </h3>
     <div class="overflow-x-auto mb-8 -mx-2 px-2 max-h-[360px]">
-      <table class="w-full text-left text-xs sm:text-sm text-body min-w-[720px] border-collapse relative">
+      <table class="w-full text-start text-xs sm:text-sm text-body min-w-[720px] border-collapse relative">
         <thead class="sticky top-0 bg-canvas-soft-2 text-ink shadow-2xs z-10">
           <tr class="border-b border-hairline">
-            <th scope="col" class="py-3 px-3 font-semibold rounded-tl-lg">US / CA</th>
-            <th scope="col" class="py-3 px-3 font-semibold">UK</th>
-            <th scope="col" class="py-3 px-3 font-semibold">EU</th>
-            <th scope="col" class="py-3 px-3 font-semibold">FR / BE / ES</th>
-            <th scope="col" class="py-3 px-3 font-semibold">AU / NZ</th>
-            <th scope="col" class="py-3 px-3 font-semibold">JP</th>
-            <th scope="col" class="py-3 px-3 font-semibold">India (IN)</th>
-            <th scope="col" class="py-3 px-3 font-semibold">Hong Kong (HK)</th>
-            <th scope="col" class="py-3 px-3 font-semibold">South Korea (KR)</th>
-            <th scope="col" class="py-3 px-3 font-semibold rounded-tr-lg">Singapore (SG)</th>
+            <th scope="col" class="py-3 px-3 font-semibold rounded-tl-lg">{t('calc.col_us')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_uk')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_eu')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_fr')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_au')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_jp')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_in')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_hk')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_kr')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold rounded-tr-lg">{t('calc.col_sg')}</th>
           </tr>
         </thead>
-        <tbody id="band-matrix-body" class="divide-y divide-hairline bg-surface">
-          <!-- Rendered dynamically from BAND_CONVERSION_MATRIX -->
-        </tbody>
+        <tbody id="band-matrix-body" class="divide-y divide-hairline bg-surface"></tbody>
       </table>
     </div>
 
-    <!-- Cup Size Matrix Table -->
     <h3 class="text-xs sm:text-sm font-bold text-primary uppercase tracking-wider mb-3 flex items-center justify-between">
-      <span>Cup Size Matrix</span>
+      <span>{t('calc.cup_matrix')}</span>
       <span class="text-[11px] text-mute font-normal">US / UK / EU / AU / JP / IN / HK / KR / SG</span>
     </h3>
     <div class="overflow-x-auto -mx-2 px-2 max-h-[420px]">
-      <table class="w-full text-left text-xs sm:text-sm text-body min-w-[720px] border-collapse relative">
+      <table class="w-full text-start text-xs sm:text-sm text-body min-w-[720px] border-collapse relative">
         <thead class="sticky top-0 bg-canvas-soft-2 text-ink shadow-2xs z-10">
           <tr class="border-b border-hairline">
-            <th scope="col" class="py-3 px-3 font-semibold rounded-tl-lg">US / CA</th>
-            <th scope="col" class="py-3 px-3 font-semibold">UK</th>
-            <th scope="col" class="py-3 px-3 font-semibold">EU</th>
-            <th scope="col" class="py-3 px-3 font-semibold">AU / NZ</th>
-            <th scope="col" class="py-3 px-3 font-semibold">JP</th>
-            <th scope="col" class="py-3 px-3 font-semibold">India (IN)</th>
-            <th scope="col" class="py-3 px-3 font-semibold">Hong Kong (HK)</th>
-            <th scope="col" class="py-3 px-3 font-semibold">South Korea (KR)</th>
-            <th scope="col" class="py-3 px-3 font-semibold rounded-tr-lg">Singapore (SG)</th>
+            <th scope="col" class="py-3 px-3 font-semibold rounded-tl-lg">{t('calc.col_us')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_uk')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_eu')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_au')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_jp')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_in')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_hk')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold">{t('calc.col_kr')}</th>
+            <th scope="col" class="py-3 px-3 font-semibold rounded-tr-lg">{t('calc.col_sg')}</th>
           </tr>
         </thead>
-        <tbody id="cup-matrix-body" class="divide-y divide-hairline bg-surface">
-          <!-- Rendered dynamically from CUP_CONVERSION_MATRIX -->
-        </tbody>
+        <tbody id="cup-matrix-body" class="divide-y divide-hairline bg-surface"></tbody>
       </table>
     </div>
 
     <p class="text-xs text-mute mt-4 leading-relaxed border-t border-hairline pt-3">
-      * Bra sizing conventions vary between brands and regions. These conversions are intended as a general sizing reference.
+      {t('calc.chart_footnote')}
     </p>
   </div>
 </section>
@@ -350,349 +341,299 @@ import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MAT
 <script>
   import { validateAndCalculateBraSize, BAND_CONVERSION_MATRIX, CUP_CONVERSION_MATRIX } from '../utils/braSizing';
 
+  function tr(key: string, vars?: Record<string, string | number>): string {
+    const fn = (window as unknown as { bscT?: (k: string, v?: Record<string, string | number>) => string }).bscT;
+    if (typeof fn === 'function') return fn(key, vars);
+    return key;
+  }
+
   function initCalculator() {
-  // DOM Elements
-  const form = document.getElementById('calculator-form') as HTMLFormElement;
-  if (!form || form.dataset.bound === '1') return;
-  form.dataset.bound = '1';
-  const unitInBtn = document.getElementById('unit-in');
-  const unitCmBtn = document.getElementById('unit-cm');
-  const unitLabels = document.querySelectorAll('.unit-label');
-  const underbustInput = document.getElementById('underbust') as HTMLInputElement;
-  const overbustInput = document.getElementById('overbust') as HTMLInputElement;
-  const resultArea = document.getElementById('result-area');
-  const errorBox = document.getElementById('calculator-error');
-  const errorText = document.getElementById('calculator-error-text');
-  const mainSizeEl = document.getElementById('main-size');
-  const chipBandEl = document.getElementById('chip-band');
-  const chipCupEl = document.getElementById('chip-cup');
-  const sisterCurrentEl = document.getElementById('sister-current');
-  const sisterTightEl = document.getElementById('sister-tight');
-  const sisterLooseEl = document.getElementById('sister-loose');
-  const intlTableBody = document.getElementById('intl-table-body');
-  const copyBtn = document.getElementById('copy-size-btn');
-  const copyTextEl = document.getElementById('copy-size-text');
-  const recalculateBtn = document.getElementById('recalculate-btn');
-  
-  // Matrix DOM Elements
-  const bandMatrixBody = document.getElementById('band-matrix-body');
-  const cupMatrixBody = document.getElementById('cup-matrix-body');
-  const matrixSearchInput = document.getElementById('matrix-search') as HTMLInputElement;
+    const form = document.getElementById('calculator-form') as HTMLFormElement;
+    if (!form || form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
 
-  let currentUnit: 'in' | 'cm' = 'in';
-  let activeUserUsBand: number | null = null;
-  let activeUserUsCup: string | null = null;
-  let currentSearchQuery = '';
+    const unitInBtn = document.getElementById('unit-in');
+    const unitCmBtn = document.getElementById('unit-cm');
+    const unitLabels = document.querySelectorAll('.unit-label');
+    const underbustInput = document.getElementById('underbust') as HTMLInputElement;
+    const overbustInput = document.getElementById('overbust') as HTMLInputElement;
+    const resultArea = document.getElementById('result-area');
+    const errorBox = document.getElementById('calculator-error');
+    const errorText = document.getElementById('calculator-error-text');
+    const mainSizeEl = document.getElementById('main-size');
+    const chipBandEl = document.getElementById('chip-band');
+    const chipCupEl = document.getElementById('chip-cup');
+    const sisterCurrentEl = document.getElementById('sister-current');
+    const sisterTightEl = document.getElementById('sister-tight');
+    const sisterLooseEl = document.getElementById('sister-loose');
+    const intlTableBody = document.getElementById('intl-table-body');
+    const copyBtn = document.getElementById('copy-size-btn');
+    const copyTextEl = document.getElementById('copy-size-text');
+    const recalculateBtn = document.getElementById('recalculate-btn');
 
-  // Privacy-first event tracker (ZERO body measurements sent)
-  const trackEvent = (eventName: string, params: Record<string, any> = {}) => {
-    try {
-      if (typeof (window as any).gtag === 'function') {
-        (window as any).gtag('event', eventName, params);
-      } else if (Array.isArray((window as any).dataLayer)) {
-        (window as any).dataLayer.push({ event: eventName, ...params });
-      }
-    } catch (err) {
-      // Ignore tracking errors
-    }
-  };
+    const bandMatrixBody = document.getElementById('band-matrix-body');
+    const cupMatrixBody = document.getElementById('cup-matrix-body');
+    const matrixSearchInput = document.getElementById('matrix-search') as HTMLInputElement;
 
-  // Render Band Matrix Table
-  const renderBandMatrix = () => {
-    if (!bandMatrixBody) return;
+    let currentUnit: 'in' | 'cm' = 'in';
+    let activeUserUsBand: number | null = null;
+    let activeUserUsCup: string | null = null;
+    let currentSearchQuery = '';
 
-    bandMatrixBody.innerHTML = BAND_CONVERSION_MATRIX.map(row => {
-      const isMatch = activeUserUsBand === row.us;
-      const q = currentSearchQuery.toLowerCase();
-      const isFiltered = q && !(
-        String(row.us).includes(q) || 
-        String(row.uk).includes(q) || 
-        String(row.eu).includes(q) || 
-        String(row.fr).includes(q) || 
-        String(row.au).includes(q) || 
-        String(row.jp).includes(q) || 
-        String(row.in).includes(q) || 
-        String(row.hk).includes(q) || 
-        String(row.kr).includes(q) || 
-        String(row.sg).includes(q)
-      );
+    const trackEvent = (eventName: string, params: Record<string, any> = {}) => {
+      try {
+        if (typeof (window as any).gtag === 'function') {
+          (window as any).gtag('event', eventName, params);
+        } else if (Array.isArray((window as any).dataLayer)) {
+          (window as any).dataLayer.push({ event: eventName, ...params });
+        }
+      } catch (_) {}
+    };
 
-      if (isFiltered) return '';
+    const renderBandMatrix = () => {
+      if (!bandMatrixBody) return;
+      const badgeText = tr('calc.your_band_badge');
+      bandMatrixBody.innerHTML = BAND_CONVERSION_MATRIX.map(row => {
+        const isMatch = activeUserUsBand === row.us;
+        const q = currentSearchQuery.toLowerCase();
+        const isFiltered = q && !(
+          String(row.us).includes(q) || String(row.uk).includes(q) || String(row.eu).includes(q) ||
+          String(row.fr).includes(q) || String(row.au).includes(q) || String(row.jp).includes(q) ||
+          String(row.in).includes(q) || String(row.hk).includes(q) || String(row.kr).includes(q) || String(row.sg).includes(q)
+        );
+        if (isFiltered) return '';
+        return `
+          <tr class="transition-colors ${isMatch ? 'bg-canvas-soft-2 font-bold text-ink border-s-4 border-primary' : 'hover:bg-canvas-soft-2/50'}">
+            <th scope="row" class="py-2.5 px-3 font-semibold text-ink flex items-center gap-2">
+              <span>${row.us}</span>
+              ${isMatch ? `<span class="px-2 py-0.5 bg-primary text-on-primary text-[10px] font-bold rounded-full uppercase">${badgeText}</span>` : ''}
+            </th>
+            <td class="py-2.5 px-3">${row.uk}</td>
+            <td class="py-2.5 px-3">${row.eu}</td>
+            <td class="py-2.5 px-3">${row.fr}</td>
+            <td class="py-2.5 px-3">${row.au}</td>
+            <td class="py-2.5 px-3">${row.jp}</td>
+            <td class="py-2.5 px-3">${row.in}</td>
+            <td class="py-2.5 px-3">${row.hk}</td>
+            <td class="py-2.5 px-3">${row.kr}</td>
+            <td class="py-2.5 px-3">${row.sg}</td>
+          </tr>
+        `;
+      }).join('');
+    };
 
-      return `
-        <tr class="transition-colors ${isMatch ? 'bg-canvas-soft-2 font-bold text-ink border-l-4 border-primary' : 'hover:bg-canvas-soft-2/50'}">
-          <th scope="row" class="py-2.5 px-3 font-semibold text-ink flex items-center gap-2">
-            <span>${row.us}</span>
-            ${isMatch ? '<span class="px-2 py-0.5 bg-primary text-on-primary text-[10px] font-bold rounded-full uppercase">Your Band</span>' : ''}
-          </th>
-          <td class="py-2.5 px-3">${row.uk}</td>
-          <td class="py-2.5 px-3">${row.eu}</td>
-          <td class="py-2.5 px-3">${row.fr}</td>
-          <td class="py-2.5 px-3">${row.au}</td>
-          <td class="py-2.5 px-3">${row.jp}</td>
-          <td class="py-2.5 px-3">${row.in}</td>
-          <td class="py-2.5 px-3">${row.hk}</td>
-          <td class="py-2.5 px-3">${row.kr}</td>
-          <td class="py-2.5 px-3">${row.sg}</td>
-        </tr>
-      `;
-    }).join('');
-  };
+    const renderCupMatrix = () => {
+      if (!cupMatrixBody) return;
+      const badgeText = tr('calc.your_cup_badge');
+      cupMatrixBody.innerHTML = CUP_CONVERSION_MATRIX.map(row => {
+        const isMatch = activeUserUsCup === row.us;
+        const q = currentSearchQuery.toLowerCase();
+        const isFiltered = q && !(
+          row.us.toLowerCase().includes(q) || row.uk.toLowerCase().includes(q) || row.eu.toLowerCase().includes(q) ||
+          row.au.toLowerCase().includes(q) || row.jp.toLowerCase().includes(q) || row.in.toLowerCase().includes(q) ||
+          row.hk.toLowerCase().includes(q) || row.kr.toLowerCase().includes(q) || row.sg.toLowerCase().includes(q)
+        );
+        if (isFiltered) return '';
+        return `
+          <tr class="transition-colors ${isMatch ? 'bg-canvas-soft-2 font-bold text-ink border-s-4 border-primary' : 'hover:bg-canvas-soft-2/50'}">
+            <th scope="row" class="py-2.5 px-3 font-semibold text-ink flex items-center gap-2">
+              <span>${row.us}</span>
+              ${isMatch ? `<span class="px-2 py-0.5 bg-primary text-on-primary text-[10px] font-bold rounded-full uppercase">${badgeText}</span>` : ''}
+            </th>
+            <td class="py-2.5 px-3">${row.uk}</td>
+            <td class="py-2.5 px-3">${row.eu}</td>
+            <td class="py-2.5 px-3">${row.au}</td>
+            <td class="py-2.5 px-3">${row.jp}</td>
+            <td class="py-2.5 px-3">${row.in}</td>
+            <td class="py-2.5 px-3">${row.hk}</td>
+            <td class="py-2.5 px-3">${row.kr}</td>
+            <td class="py-2.5 px-3">${row.sg}</td>
+          </tr>
+        `;
+      }).join('');
+    };
 
-  // Render Cup Matrix Table
-  const renderCupMatrix = () => {
-    if (!cupMatrixBody) return;
-
-    cupMatrixBody.innerHTML = CUP_CONVERSION_MATRIX.map(row => {
-      const isMatch = activeUserUsCup === row.us;
-      const q = currentSearchQuery.toLowerCase();
-      const isFiltered = q && !(
-        row.us.toLowerCase().includes(q) || 
-        row.uk.toLowerCase().includes(q) || 
-        row.eu.toLowerCase().includes(q) || 
-        row.au.toLowerCase().includes(q) || 
-        row.jp.toLowerCase().includes(q) || 
-        row.in.toLowerCase().includes(q) || 
-        row.hk.toLowerCase().includes(q) || 
-        row.kr.toLowerCase().includes(q) || 
-        row.sg.toLowerCase().includes(q)
-      );
-
-      if (isFiltered) return '';
-
-      return `
-        <tr class="transition-colors ${isMatch ? 'bg-canvas-soft-2 font-bold text-ink border-l-4 border-primary' : 'hover:bg-canvas-soft-2/50'}">
-          <th scope="row" class="py-2.5 px-3 font-semibold text-ink flex items-center gap-2">
-            <span>${row.us}</span>
-            ${isMatch ? '<span class="px-2 py-0.5 bg-primary text-on-primary text-[10px] font-bold rounded-full uppercase">Your Cup</span>' : ''}
-          </th>
-          <td class="py-2.5 px-3">${row.uk}</td>
-          <td class="py-2.5 px-3">${row.eu}</td>
-          <td class="py-2.5 px-3">${row.au}</td>
-          <td class="py-2.5 px-3">${row.jp}</td>
-          <td class="py-2.5 px-3">${row.in}</td>
-          <td class="py-2.5 px-3">${row.hk}</td>
-          <td class="py-2.5 px-3">${row.kr}</td>
-          <td class="py-2.5 px-3">${row.sg}</td>
-        </tr>
-      `;
-    }).join('');
-  };
-
-  // Initial Matrix Render
-  renderBandMatrix();
-  renderCupMatrix();
-
-  // Search Filter Handler
-  matrixSearchInput?.addEventListener('input', (e) => {
-    currentSearchQuery = (e.target as HTMLInputElement).value.trim();
     renderBandMatrix();
     renderCupMatrix();
-    if (currentSearchQuery) {
-      trackEvent('size_converter_used', { search_length: currentSearchQuery.length });
-    }
-  });
 
-  const showError = (msg: string, field?: 'underbust' | 'overbust' | 'both') => {
-    resultArea?.classList.add('hidden');
-    if (errorBox && errorText) {
-      errorText.textContent = msg;
-      errorBox.classList.remove('hidden');
-    }
-    if (field === 'underbust' || field === 'both') {
-      underbustInput?.setAttribute('aria-invalid', 'true');
-    } else {
+    matrixSearchInput?.addEventListener('input', (e) => {
+      currentSearchQuery = (e.target as HTMLInputElement).value.trim();
+      renderBandMatrix();
+      renderCupMatrix();
+      if (currentSearchQuery) {
+        trackEvent('size_converter_used', { search_length: currentSearchQuery.length });
+      }
+    });
+
+    const showError = (msg: string, field?: 'underbust' | 'overbust' | 'both') => {
+      resultArea?.classList.add('hidden');
+      if (errorBox && errorText) {
+        errorText.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+      if (field === 'underbust' || field === 'both') underbustInput?.setAttribute('aria-invalid', 'true');
+      else underbustInput?.removeAttribute('aria-invalid');
+      if (field === 'overbust' || field === 'both') overbustInput?.setAttribute('aria-invalid', 'true');
+      else overbustInput?.removeAttribute('aria-invalid');
+    };
+
+    const clearError = () => {
+      if (errorBox) errorBox.classList.add('hidden');
       underbustInput?.removeAttribute('aria-invalid');
-    }
-    if (field === 'overbust' || field === 'both') {
-      overbustInput?.setAttribute('aria-invalid', 'true');
-    } else {
       overbustInput?.removeAttribute('aria-invalid');
-    }
-  };
+    };
 
-  const clearError = () => {
-    if (errorBox) errorBox.classList.add('hidden');
-    underbustInput?.removeAttribute('aria-invalid');
-    overbustInput?.removeAttribute('aria-invalid');
-  };
-
-  // Toggle Units
-  const setUnit = (unit: 'in' | 'cm') => {
-    if (unit === currentUnit) return;
-    
-    // Convert values if present
-    if (underbustInput.value) {
-      const uVal = parseFloat(underbustInput.value);
-      if (!isNaN(uVal) && uVal > 0) {
-        underbustInput.value = unit === 'cm' 
-          ? (uVal * 2.54).toFixed(1)
-          : (uVal / 2.54).toFixed(1);
+    const setUnit = (unit: 'in' | 'cm') => {
+      if (unit === currentUnit) return;
+      if (underbustInput.value) {
+        const uVal = parseFloat(underbustInput.value);
+        if (!isNaN(uVal) && uVal > 0) underbustInput.value = unit === 'cm' ? (uVal * 2.54).toFixed(1) : (uVal / 2.54).toFixed(1);
       }
-    }
-    if (overbustInput.value) {
-      const oVal = parseFloat(overbustInput.value);
-      if (!isNaN(oVal) && oVal > 0) {
-        overbustInput.value = unit === 'cm' 
-          ? (oVal * 2.54).toFixed(1)
-          : (oVal / 2.54).toFixed(1);
+      if (overbustInput.value) {
+        const oVal = parseFloat(overbustInput.value);
+        if (!isNaN(oVal) && oVal > 0) overbustInput.value = unit === 'cm' ? (oVal * 2.54).toFixed(1) : (oVal / 2.54).toFixed(1);
       }
-    }
+      currentUnit = unit;
+      trackEvent('unit_changed', { unit });
+      if (unit === 'in') {
+        unitInBtn?.classList.add('bg-primary', 'text-on-primary', 'shadow-xs');
+        unitInBtn?.classList.remove('text-body', 'hover:text-ink');
+        unitCmBtn?.classList.remove('bg-primary', 'text-on-primary', 'shadow-xs');
+        unitCmBtn?.classList.add('text-body', 'hover:text-ink');
+        unitLabels.forEach(el => el.textContent = tr('calc.unit_in_short'));
+        underbustInput.placeholder = tr('calc.ph_underbust_in');
+        overbustInput.placeholder = tr('calc.ph_overbust_in');
+      } else {
+        unitCmBtn?.classList.add('bg-primary', 'text-on-primary', 'shadow-xs');
+        unitCmBtn?.classList.remove('text-body', 'hover:text-ink');
+        unitInBtn?.classList.remove('bg-primary', 'text-on-primary', 'shadow-xs');
+        unitInBtn?.classList.add('text-body', 'hover:text-ink');
+        unitLabels.forEach(el => el.textContent = tr('calc.unit_cm_short'));
+        underbustInput.placeholder = tr('calc.ph_underbust_cm');
+        overbustInput.placeholder = tr('calc.ph_overbust_cm');
+      }
+      calculateSize();
+    };
 
-    currentUnit = unit;
-    trackEvent('unit_changed', { unit });
-    
-    if (unit === 'in') {
-      unitInBtn?.classList.add('bg-primary', 'text-on-primary', 'shadow-xs');
-      unitInBtn?.classList.remove('text-body', 'hover:text-ink');
-      unitCmBtn?.classList.remove('bg-primary', 'text-on-primary', 'shadow-xs');
-      unitCmBtn?.classList.add('text-body', 'hover:text-ink');
-      unitLabels.forEach(el => el.textContent = 'in');
-      underbustInput.placeholder = 'e.g. 32';
-      overbustInput.placeholder = 'e.g. 35';
-    } else {
-      unitCmBtn?.classList.add('bg-primary', 'text-on-primary', 'shadow-xs');
-      unitCmBtn?.classList.remove('text-body', 'hover:text-ink');
-      unitInBtn?.classList.remove('bg-primary', 'text-on-primary', 'shadow-xs');
-      unitInBtn?.classList.add('text-body', 'hover:text-ink');
-      unitLabels.forEach(el => el.textContent = 'cm');
-      underbustInput.placeholder = 'e.g. 80';
-      overbustInput.placeholder = 'e.g. 90';
-    }
-    calculateSize();
-  };
+    unitInBtn?.addEventListener('click', () => setUnit('in'));
+    unitCmBtn?.addEventListener('click', () => setUnit('cm'));
 
-  unitInBtn?.addEventListener('click', () => setUnit('in'));
-  unitCmBtn?.addEventListener('click', () => setUnit('cm'));
-  
-  const calculateSize = (shouldScroll = false) => {
-    const uRaw = underbustInput.value.trim();
-    const oRaw = overbustInput.value.trim();
+    const calculateSize = (shouldScroll = false) => {
+      const uRaw = underbustInput.value.trim();
+      const oRaw = overbustInput.value.trim();
 
-    if (!uRaw && !oRaw) {
+      if (!uRaw && !oRaw) {
+        clearError();
+        resultArea?.classList.add('hidden');
+        activeUserUsBand = null;
+        activeUserUsCup = null;
+        renderBandMatrix();
+        renderCupMatrix();
+        return;
+      }
+      if (!uRaw) {
+        showError(tr('calc.err_missing_underbust'), 'underbust');
+        return;
+      }
+      if (!oRaw) {
+        showError(tr('calc.err_missing_overbust'), 'overbust');
+        return;
+      }
+
+      const u = parseFloat(uRaw);
+      const o = parseFloat(oRaw);
+      const validation = validateAndCalculateBraSize({ underbust: u, overbust: o, unit: currentUnit });
+
+      if (!validation.isValid || !validation.result) {
+        const msg = validation.errorCode ? tr(`calc.err_${validation.errorCode}`) : (validation.error || tr('calc.err_default'));
+        showError(msg, validation.fieldWithError);
+        activeUserUsBand = null;
+        activeUserUsCup = null;
+        renderBandMatrix();
+        renderCupMatrix();
+        return;
+      }
+
+      clearError();
+      const result = validation.result;
+      activeUserUsBand = result.usBand;
+      activeUserUsCup = result.usCup;
+      trackEvent('calculation_completed', { sizing_system: 'US/CA' });
+      renderBandMatrix();
+      renderCupMatrix();
+
+      const match = result.primarySize.match(/^(\d+)(.*)$/);
+      const bandVal = match ? match[1] : '';
+      const cupVal = match ? match[2] : '';
+
+      if (mainSizeEl) mainSizeEl.textContent = result.primarySize;
+      if (chipBandEl) chipBandEl.textContent = bandVal || String(result.usBand);
+      if (chipCupEl) chipCupEl.textContent = cupVal || result.usCup;
+      if (sisterCurrentEl) sisterCurrentEl.textContent = result.primarySize;
+      if (sisterTightEl) sisterTightEl.textContent = result.sisterTight;
+      if (sisterLooseEl) sisterLooseEl.textContent = result.sisterLoose;
+
+      if (intlTableBody) {
+        const cmUnit = tr('calc.unit_cm_short');
+        intlTableBody.innerHTML = result.internationalSizes.map(item => {
+          const locLabel = item.locKey ? tr(item.locKey) : item.location;
+          const bandLabel = item.band.replace(/ cm$/, ` ${cmUnit}`);
+          return `
+            <tr class="border-b border-hairline hover:bg-surface/70 transition-colors">
+              <td class="py-2.5 px-3 ${item.isSecondary ? 'text-mute font-normal' : 'font-medium text-ink'}">${locLabel}</td>
+              <td class="py-2.5 px-3 ${item.isSecondary ? 'text-mute font-medium' : 'font-semibold text-ink'}">${bandLabel}</td>
+              <td class="py-2.5 px-3 ${item.isSecondary ? 'text-mute font-medium' : 'font-semibold text-primary'}">${item.cup}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      resultArea?.classList.remove('hidden');
+      if (shouldScroll && resultArea) {
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+
+    underbustInput?.addEventListener('input', () => calculateSize(false));
+    overbustInput?.addEventListener('input', () => calculateSize(false));
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      calculateSize(true);
+    });
+
+    copyBtn?.addEventListener('click', () => {
+      const size = mainSizeEl?.textContent || '';
+      if (!size) return;
+      trackEvent('result_copied', { action: 'copy_clipboard' });
+      const unitShort = currentUnit === 'in' ? tr('calc.unit_in_short') : tr('calc.unit_cm_short');
+      const copySummary = tr('calc.copy_summary', {
+        size,
+        underbust: underbustInput.value,
+        overbust: overbustInput.value,
+        unit: unitShort,
+      });
+
+      const showCopied = () => {
+        if (copyTextEl) copyTextEl.textContent = tr('calc.copied');
+        setTimeout(() => {
+          if (copyTextEl) copyTextEl.textContent = tr('calc.copy_result');
+        }, 2000);
+      };
+      navigator.clipboard.writeText(copySummary).then(showCopied).catch(showCopied);
+    });
+
+    recalculateBtn?.addEventListener('click', () => {
+      underbustInput.value = '';
+      overbustInput.value = '';
       clearError();
       resultArea?.classList.add('hidden');
       activeUserUsBand = null;
       activeUserUsCup = null;
       renderBandMatrix();
       renderCupMatrix();
-      return;
-    }
-
-    if (!uRaw) {
-      showError('Please enter your band measurement.', 'underbust');
-      return;
-    }
-
-    if (!oRaw) {
-      showError('Please enter your bust measurement.', 'overbust');
-      return;
-    }
-
-    const u = parseFloat(uRaw);
-    const o = parseFloat(oRaw);
-
-    const validation = validateAndCalculateBraSize({
-      underbust: u,
-      overbust: o,
-      unit: currentUnit
+      underbustInput.focus();
     });
-
-    if (!validation.isValid || !validation.result) {
-      showError(validation.error || 'Please enter valid measurements.', validation.fieldWithError);
-      activeUserUsBand = null;
-      activeUserUsCup = null;
-      renderBandMatrix();
-      renderCupMatrix();
-      return;
-    }
-
-    clearError();
-    const result = validation.result;
-
-    activeUserUsBand = result.usBand;
-    activeUserUsCup = result.usCup;
-
-    // Dispatch privacy-first analytics event (ZERO measurements sent)
-    trackEvent('calculation_completed', { sizing_system: 'US/CA' });
-
-    // Highlight conversion matrix rows matching calculated size
-    renderBandMatrix();
-    renderCupMatrix();
-
-    // Split primary size into band and cup (e.g. "34C" -> band: "34", cup: "C")
-    const match = result.primarySize.match(/^(\d+)(.*)$/);
-    const bandVal = match ? match[1] : '';
-    const cupVal = match ? match[2] : '';
-
-    // Update DOM
-    if (mainSizeEl) mainSizeEl.textContent = result.primarySize;
-    if (chipBandEl) chipBandEl.textContent = bandVal || String(result.usBand);
-    if (chipCupEl) chipCupEl.textContent = cupVal || result.usCup;
-    if (sisterCurrentEl) sisterCurrentEl.textContent = result.primarySize;
-    if (sisterTightEl) sisterTightEl.textContent = result.sisterTight;
-    if (sisterLooseEl) sisterLooseEl.textContent = result.sisterLoose;
-
-    // Build Table
-    if (intlTableBody) {
-      intlTableBody.innerHTML = result.internationalSizes.map(item => `
-        <tr class="border-b border-hairline hover:bg-surface/70 transition-colors">
-          <td class="py-2.5 px-3 ${item.isSecondary ? 'text-mute font-normal' : 'font-medium text-ink'}">${item.location}</td>
-          <td class="py-2.5 px-3 ${item.isSecondary ? 'text-mute font-medium' : 'font-semibold text-ink'}">${item.band}</td>
-          <td class="py-2.5 px-3 ${item.isSecondary ? 'text-mute font-medium' : 'font-semibold text-primary'}">${item.cup}</td>
-        </tr>
-      `).join('');
-    }
-
-    resultArea?.classList.remove('hidden');
-
-    if (shouldScroll && resultArea) {
-      resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  };
-
-  underbustInput?.addEventListener('input', () => calculateSize(false));
-  overbustInput?.addEventListener('input', () => calculateSize(false));
-
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    calculateSize(true);
-  });
-
-  // Copy Result Functionality
-  copyBtn?.addEventListener('click', () => {
-    const size = mainSizeEl?.textContent || '';
-    if (!size) return;
-
-    trackEvent('result_copied', { action: 'copy_clipboard' });
-
-    const copySummary = `My recommended bra size on BraSizeChecker.com is ${size} (US/CA). Underbust: ${underbustInput.value} ${currentUnit}, Bust: ${overbustInput.value} ${currentUnit}.`;
-    
-    navigator.clipboard.writeText(copySummary).then(() => {
-      if (copyTextEl) copyTextEl.textContent = 'Copied!';
-      setTimeout(() => {
-        if (copyTextEl) copyTextEl.textContent = 'Copy Result';
-      }, 2000);
-    }).catch(() => {
-      if (copyTextEl) copyTextEl.textContent = 'Copied!';
-      setTimeout(() => {
-        if (copyTextEl) copyTextEl.textContent = 'Copy Result';
-      }, 2000);
-    });
-  });
-
-  // Recalculate / Focus Reset
-  recalculateBtn?.addEventListener('click', () => {
-    underbustInput.value = '';
-    overbustInput.value = '';
-    clearError();
-    resultArea?.classList.add('hidden');
-    activeUserUsBand = null;
-    activeUserUsCup = null;
-    renderBandMatrix();
-    renderCupMatrix();
-    underbustInput.focus();
-  });
   }
 
   if (document.readyState === 'loading') {

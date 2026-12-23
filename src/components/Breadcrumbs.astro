@@ -1,30 +1,39 @@
 ---
+import { getLangFromUrl, useTranslatedPath, useTranslations } from '../i18n/utils';
+
 interface BreadcrumbItem {
   label: string;
   href?: string;
+  url?: string;
 }
 
 interface Props {
   items: BreadcrumbItem[];
 }
 
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
 const { items } = Astro.props;
 ---
 
-<nav aria-label="Breadcrumb" class="mb-6">
+<nav aria-label={t('breadcrumbs.aria')} class="mb-6">
   <ol class="flex items-center gap-2 flex-wrap text-xs text-mute leading-normal">
     <li>
-      <a href="/" class="hover:text-primary transition-colors py-1 inline-block">Home</a>
+      <a href={translatePath('/')} class="hover:text-primary transition-colors py-1 inline-block">{t('breadcrumbs.home')}</a>
     </li>
-    {items.map((item, index) => (
-      <li class="flex items-center gap-2">
-        <span class="text-hairline-strong select-none" aria-hidden="true">/</span>
-        {item.href ? (
-          <a href={item.href} class="hover:text-primary transition-colors py-1 inline-block">{item.label}</a>
-        ) : (
-          <span class="text-ink font-semibold" aria-current="page">{item.label}</span>
-        )}
-      </li>
-    ))}
+    {items.map((item) => {
+      const linkHref = item.href || item.url;
+      return (
+        <li class="flex items-center gap-2">
+          <span class="text-hairline-strong select-none" aria-hidden="true">/</span>
+          {linkHref ? (
+            <a href={translatePath(linkHref)} class="hover:text-primary transition-colors py-1 inline-block">{item.label}</a>
+          ) : (
+            <span class="text-ink font-semibold" aria-current="page">{item.label}</span>
+          )}
+        </li>
+      );
+    })}
   </ol>
 </nav>

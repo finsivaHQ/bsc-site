@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getLangFromUrl, useTranslatedPath, useTranslations } from '../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
+
+const allPosts = await getCollection('blog');
+const localizedMap = new Map(
+  allPosts
+    .filter((p) => currentLang !== 'en' && p.id.startsWith(`${currentLang}/`))
+    .map((p) => [p.id.slice(currentLang.length + 1), p])
+);
+const rootPosts = allPosts.filter((p) => !p.id.includes('/'));
+
+const posts = rootPosts
+  .map((rootPost) => {
+    const slug = rootPost.id;
+    const post = localizedMap.get(slug) || rootPost;
+    return { slug, post };
+  })
+  .sort((a, b) => b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf());
+---
+
+<Layout
+  title={t('blog.index_title')}
+  description={t('blog.index_desc')}
+>
+  <Header />
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+    <div class="mb-12 text-center md:text-start">
+      <span class="inline-block py-1 px-3 rounded-full bg-canvas-soft-2 border border-hairline text-xs font-semibold uppercase tracking-widest text-primary mb-3">
+        {t('blog.badge')}
+      </span>
+      <h1 class="text-3xl md:text-5xl font-bold text-ink mb-4 tracking-tight">{t('blog.h1')}</h1>
+      <p class="text-base md:text-lg text-body max-w-2xl">
+        {t('blog.lead')}
+      </p>
+    </div>
+
+    {posts.length > 0 ? (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {posts.map(({ slug, post }) => (
+          <a href={translatePath(`/blog/${slug}/`)} class="group flex flex-col bg-surface border border-hairline rounded-3xl overflow-hidden hover:shadow-md hover:border-primary/50 transition-all duration-300">
+            {post.data.heroImage && (
+              <div class="w-full aspect-[4/3] bg-canvas-soft-2 overflow-hidden border-b border-hairline relative">
+                <img
+                  src={post.data.heroImage}
+                  alt={post.data.title}
+                  width="600"
+                  height="450"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            )}
+            <div class="p-6 flex flex-col flex-1">
+              <h2 class="text-xl font-bold text-ink mb-3 group-hover:text-primary transition-colors leading-tight">
+                {post.data.title}
+              </h2>
+              <p class="text-body text-sm line-clamp-3 mb-6 flex-1">
+                {post.data.description}
+              </p>
+              <div class="mt-auto text-primary text-sm font-bold flex items-center gap-1">
+                {t('blog.read_article')}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl:rotate-180" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-20 bg-surface border border-hairline rounded-3xl">
+        <h2 class="text-2xl font-bold text-ink mb-2">{t('blog.coming_soon')}</h2>
+        <p class="text-body">{t('blog.coming_soon_desc')}</p>
+      </div>
+    )}
+  </main>
+
+  <Footer />
+</Layout>

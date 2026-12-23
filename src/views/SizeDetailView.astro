@@ -1,0 +1,383 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getLangFromUrl, useTranslatedPath, useTranslations } from '../i18n/utils';
+import type { CupSpec, SizeSibling } from '../utils/sizePaths';
+
+interface Props {
+  band: number;
+  cup: CupSpec;
+  sisterDown: SizeSibling | null;
+  sisterUp: SizeSibling | null;
+}
+
+const { band, cup, sisterDown, sisterUp } = Astro.props;
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
+const homeUrl = translatePath('/');
+
+const sizeLabel = `${band}${cup.name}`;
+const overbust = band + cup.diff;
+const euBand = 75 + ((band - 34) / 2) * 5;
+const auBand = 12 + (band - 34);
+const frBand = euBand + 15;
+
+const cupBaseCc = [150, 220, 300, 390, 490, 600, 720, 850, 990, 1140, 1300, 1470, 1650, 1840];
+const baseCc = cupBaseCc[cup.diff] !== undefined ? cupBaseCc[cup.diff] : (150 + cup.diff * 120);
+const bandRatio = Math.pow(band / 34, 1.8);
+const volumeCc = Math.round(baseCc * bandRatio);
+const massGrams = Math.round(volumeCc * 0.95);
+const massLbs = (massGrams * 0.00220462).toFixed(2);
+const pairKg = ((massGrams * 2) / 1000).toFixed(1);
+
+const isPetite = band <= 32 && cup.diff <= 3;
+const isSmallBandFullBust = band <= 32 && cup.diff >= 4;
+const isBroadBandSmallCup = band >= 36 && cup.diff <= 3;
+const isFullFigureFullBust = band >= 36 && cup.diff >= 4;
+const isMidRange = !isPetite && !isSmallBandFullBust && !isBroadBandSmallCup && !isFullFigureFullBust;
+
+const sisterDownStr = sisterDown ? `${sisterDown.band}${sisterDown.cup.name}` : '';
+const sisterUpStr = sisterUp ? `${sisterUp.band}${sisterUp.cup.name}` : '';
+
+let archetypeQuestions: { q: string; a: string }[] = [];
+if (isPetite) {
+  archetypeQuestions = [
+    { q: t('size.arch_petite_q1', { size: sizeLabel }), a: t('size.arch_petite_a1', { size: sizeLabel }) },
+    { q: t('size.arch_petite_q2', { size: sizeLabel }), a: t('size.arch_petite_a2', { size: sizeLabel, volume: volumeCc }) },
+  ];
+} else if (isSmallBandFullBust) {
+  archetypeQuestions = [
+    { q: t('size.arch_sbfb_q1', { size: sizeLabel }), a: t('size.arch_sbfb_a1', { volume: volumeCc }) },
+    { q: t('size.arch_sbfb_q2', { size: sizeLabel }), a: t('size.arch_sbfb_a2', { band, pairKg }) },
+  ];
+} else if (isBroadBandSmallCup) {
+  archetypeQuestions = [
+    { q: t('size.arch_bbsc_q1', { size: sizeLabel }), a: t('size.arch_bbsc_a1', { band, cup: cup.name }) },
+    { q: t('size.arch_bbsc_q2', { band }), a: t('size.arch_bbsc_a2', { size: sizeLabel }) },
+  ];
+} else if (isFullFigureFullBust) {
+  archetypeQuestions = [
+    { q: t('size.arch_fffb_q1', { size: sizeLabel }), a: t('size.arch_fffb_a1', { size: sizeLabel, volume: volumeCc, lbs: massLbs }) },
+    { q: t('size.arch_fffb_q2', { size: sizeLabel }), a: t('size.arch_fffb_a2', { cup: cup.name }) },
+  ];
+} else {
+  archetypeQuestions = [
+    { q: t('size.arch_mid_q1', { size: sizeLabel }), a: t('size.arch_mid_a1', { size: sizeLabel }) },
+    { q: t('size.arch_mid_q2', { size: sizeLabel }), a: t('size.arch_mid_a2', { band }) },
+  ];
+}
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: t('size.faq1_q', { size: sizeLabel }),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: t('size.faq1_a', {
+          size: sizeLabel,
+          volume: volumeCc,
+          sisterDown: sisterDownStr || t('size.faq1_down_fallback'),
+          sisterUp: sisterUpStr || t('size.faq1_up_fallback'),
+        }),
+      },
+    },
+    {
+      '@type': 'Question',
+      name: t('size.faq2_q', { diff: cup.diff, size: sizeLabel }),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: t('size.faq2_a', { band, overbust, diff: cup.diff, cup: cup.name }),
+      },
+    },
+    {
+      '@type': 'Question',
+      name: t('size.faq3_q', { size: sizeLabel }),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: t('size.faq3_a', {
+          volume: volumeCc,
+          band,
+          sisterUp: sisterUpStr || t('size.faq3_up_fallback'),
+          sisterDown: sisterDownStr || t('size.faq3_down_fallback'),
+        }),
+      },
+    },
+    {
+      '@type': 'Question',
+      name: archetypeQuestions[0].q,
+      acceptedAnswer: { '@type': 'Answer', text: archetypeQuestions[0].a },
+    },
+    {
+      '@type': 'Question',
+      name: archetypeQuestions[1].q,
+      acceptedAnswer: { '@type': 'Answer', text: archetypeQuestions[1].a },
+    },
+  ],
+};
+
+const title = t('size.title', { size: sizeLabel });
+const description = t('size.desc', { size: sizeLabel, volume: volumeCc });
+---
+
+<Layout title={title} description={description}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <Header />
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+    <nav class="flex text-sm text-mute mb-8" aria-label={t('breadcrumbs.aria')}>
+      <ol class="inline-flex items-center space-x-1 md:space-x-3">
+        <li class="inline-flex items-center">
+          <a href={homeUrl} class="hover:text-primary transition-colors">{t('breadcrumbs.home')}</a>
+        </li>
+        <li>
+          <div class="flex items-center">
+            <svg class="w-3 h-3 mx-1 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+            </svg>
+            <a href={translatePath('/size/')} class="hover:text-primary transition-colors ms-1 md:ms-2">{t('size.crumb')}</a>
+          </div>
+        </li>
+        <li aria-current="page">
+          <div class="flex items-center">
+            <svg class="w-3 h-3 mx-1 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+            </svg>
+            <span class="ms-1 md:ms-2 font-bold text-ink" dir="ltr">{sizeLabel}</span>
+          </div>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="grid lg:grid-cols-3 gap-10">
+      <div class="lg:col-span-2 space-y-10">
+        <header>
+          <span class="inline-block py-1 px-3 rounded-full bg-primary/10 text-primary font-bold text-xs uppercase tracking-widest mb-4">
+            {t('size.badge')}
+          </span>
+          <h1 class="text-4xl md:text-5xl font-bold text-ink tracking-tight mb-4">
+            {t('size.h1', { size: sizeLabel })}
+          </h1>
+          <p class="text-lg text-body">
+            {t('size.lead', { size: sizeLabel })}
+          </p>
+        </header>
+
+        <section class="bg-surface border border-hairline rounded-3xl p-6 md:p-8 shadow-sm">
+          <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
+            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"></path></svg>
+            {t('size.breakdown_h2')}
+          </h2>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-canvas-soft-2/50 border border-hairline">
+              <span class="text-xs text-mute font-bold uppercase tracking-wider block mb-1">{t('size.underbust_label')}</span>
+              <span class="text-3xl font-black text-ink" dir="ltr">{band}"</span>
+              <p class="text-xs text-body mt-2">{t('size.underbust_desc')}</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-primary/5 border border-primary/20">
+              <span class="text-xs text-primary font-bold uppercase tracking-wider block mb-1">{t('size.overbust_label')}</span>
+              <span class="text-3xl font-black text-ink" dir="ltr">{overbust}"</span>
+              <p class="text-xs text-body mt-2">{t('size.overbust_desc')}</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-canvas-soft-2/50 border border-hairline">
+              <span class="text-xs text-mute font-bold uppercase tracking-wider block mb-1">{t('size.volume_label')}</span>
+              <span class="text-3xl font-black text-ink" dir="ltr">~{volumeCc}cc</span>
+              <p class="text-xs text-body mt-2">{t('size.volume_desc', { grams: massGrams, lbs: massLbs })}</p>
+            </div>
+          </div>
+          <p class="text-sm text-body mt-6 p-4 bg-canvas rounded-xl border border-hairline">
+            <strong>{t('size.delta_label')}</strong> {t('size.delta_text', { cup: cup.name, diff: cup.diff, band, overbust })}
+          </p>
+        </section>
+
+        <section class="bg-surface border border-hairline rounded-3xl p-6 md:p-8 shadow-sm">
+          <h2 class="text-2xl font-bold text-ink mb-6">{t('size.sister_h2', { volume: volumeCc })}</h2>
+          <p class="text-body mb-6">
+            {t('size.sister_lead', { size: sizeLabel })}
+          </p>
+          <div class="grid sm:grid-cols-2 gap-4">
+            {sisterDown ? (
+              <a href={translatePath(`/size/${sisterDown.band}${sisterDown.cup.name.toLowerCase()}/`)} class="group p-5 rounded-2xl border border-hairline hover:border-primary/50 transition-colors flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-mute font-bold uppercase block mb-1">{t('size.loose_q')}</span>
+                  <span class="text-xl font-bold text-ink group-hover:text-primary transition-colors">{t('size.try_size', { size: sisterDownStr })}</span>
+                  <span class="text-xs text-mute block mt-1">{t('size.loose_fix_sub')}</span>
+                </div>
+                <svg class="w-5 h-5 text-mute group-hover:text-primary transition-colors rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              </a>
+            ) : (
+              <div class="p-5 rounded-2xl border border-hairline bg-canvas/50 opacity-60">
+                <span class="text-xs text-mute font-bold uppercase block mb-1">{t('size.loose_q')}</span>
+                <span class="text-sm text-body">{t('size.no_smaller')}</span>
+              </div>
+            )}
+            {sisterUp ? (
+              <a href={translatePath(`/size/${sisterUp.band}${sisterUp.cup.name.toLowerCase()}/`)} class="group p-5 rounded-2xl border border-hairline hover:border-primary/50 transition-colors flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-mute font-bold uppercase block mb-1">{t('size.tight_q')}</span>
+                  <span class="text-xl font-bold text-ink group-hover:text-primary transition-colors">{t('size.try_size', { size: sisterUpStr })}</span>
+                  <span class="text-xs text-mute block mt-1">{t('size.tight_fix_sub')}</span>
+                </div>
+                <svg class="w-5 h-5 text-mute group-hover:text-primary transition-colors rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              </a>
+            ) : (
+              <div class="p-5 rounded-2xl border border-hairline bg-canvas/50 opacity-60">
+                <span class="text-xs text-mute font-bold uppercase block mb-1">{t('size.tight_q')}</span>
+                <span class="text-sm text-body">{t('size.no_larger')}</span>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      <div class="space-y-8">
+        <div class="bg-surface border border-hairline rounded-3xl p-6 shadow-sm overflow-hidden relative">
+          <h3 class="font-bold text-ink mb-4 text-center text-sm uppercase tracking-widest">{t('size.profile_title')}</h3>
+          <div class="p-4 bg-canvas rounded-2xl border border-hairline text-center space-y-2">
+            <span class="text-3xl font-black text-primary block" dir="ltr">{volumeCc} cc</span>
+            <span class="text-xs text-mute block">{t('size.displacement')}</span>
+            <div class="pt-2 border-t border-hairline flex justify-around text-xs text-body">
+              <span>{t('size.weight')} <strong dir="ltr">~{massGrams}g</strong></span>
+              <span>{t('size.pair')} <strong dir="ltr">~{pairKg}kg</strong></span>
+            </div>
+          </div>
+          <p class="text-xs text-center text-mute mt-4">
+            {t('size.density_note')}
+          </p>
+        </div>
+
+        <div class="bg-surface border border-hairline rounded-3xl p-6 shadow-sm">
+          <h3 class="font-bold text-ink mb-6">{t('size.matrix_title')}</h3>
+          <ul class="space-y-4">
+            <li class="flex justify-between items-center pb-3 border-b border-hairline">
+              <span class="text-sm text-body">{t('size.uk_std')}</span>
+              <span class="font-bold text-ink" dir="ltr">{band}{cup.name}</span>
+            </li>
+            <li class="flex justify-between items-center pb-3 border-b border-hairline">
+              <span class="text-sm text-body">{t('size.us_equiv')}</span>
+              <span class="font-bold text-ink" dir="ltr">{band}{cup.us}</span>
+            </li>
+            <li class="flex justify-between items-center pb-3 border-b border-hairline">
+              <span class="text-sm text-body">{t('size.eu_equiv')}</span>
+              <span class="font-bold text-ink" dir="ltr">{euBand}{cup.eu}</span>
+            </li>
+            <li class="flex justify-between items-center pb-3 border-b border-hairline">
+              <span class="text-sm text-body">{t('size.au_equiv')}</span>
+              <span class="font-bold text-ink" dir="ltr">{auBand}{cup.name}</span>
+            </li>
+            <li class="flex justify-between items-center">
+              <span class="text-sm text-body">{t('size.fr_equiv')}</span>
+              <span class="font-bold text-ink" dir="ltr">{frBand}{cup.eu}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-primary/5 border border-primary/20 rounded-3xl p-6 text-center">
+          <h3 class="font-bold text-ink mb-2">{t('size.verify_title')}</h3>
+          <p class="text-sm text-body mb-4">{t('size.verify_desc')}</p>
+          <a href={`${homeUrl}#calculator`} class="block w-full bg-primary text-on-primary font-bold py-3 rounded-xl hover:bg-primary-hover transition-colors shadow-sm">
+            {t('size.verify_btn')}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <section class="mt-12 space-y-8 bg-surface border border-hairline rounded-3xl p-6 md:p-10 shadow-sm">
+      <h2 class="text-2xl md:text-3xl font-black text-ink">
+        {t('size.deep_h2', { size: sizeLabel })}
+      </h2>
+
+      {isPetite && (
+        <div class="space-y-4 text-body leading-relaxed">
+          <p>{t('size.petite_p1', { size: sizeLabel, volume: volumeCc, grams: massGrams })}</p>
+          <p>{t('size.petite_p2', { size: sizeLabel, band })}</p>
+          <h3 class="text-xl font-bold text-ink pt-2">{t('size.petite_h3', { size: sizeLabel })}</h3>
+          <ul class="list-disc ps-6 space-y-2">
+            <li><strong>{t('size.petite_li1_b')}</strong> {t('size.petite_li1')}</li>
+            <li><strong>{t('size.petite_li2_b')}</strong> {t('size.petite_li2')}</li>
+            <li><strong>{t('size.petite_li3_b')}</strong> {t('size.petite_li3')}</li>
+          </ul>
+        </div>
+      )}
+
+      {isSmallBandFullBust && (
+        <div class="space-y-4 text-body leading-relaxed">
+          <p>{t('size.sbfb_p1', { size: sizeLabel, band, volume: volumeCc, grams: massGrams, lbs: massLbs })}</p>
+          <p>{t('size.sbfb_p2', { band, volume: volumeCc })}</p>
+          <h3 class="text-xl font-bold text-ink pt-2">{t('size.sbfb_h3', { size: sizeLabel })}</h3>
+          <ul class="list-disc ps-6 space-y-2">
+            <li><strong>{t('size.sbfb_li1_b')}</strong> {t('size.sbfb_li1', { band })}</li>
+            <li><strong>{t('size.sbfb_li2_b')}</strong> {t('size.sbfb_li2')}</li>
+            <li><strong>{t('size.sbfb_li3_b')}</strong> {t('size.sbfb_li3')}</li>
+          </ul>
+        </div>
+      )}
+
+      {isBroadBandSmallCup && (
+        <div class="space-y-4 text-body leading-relaxed">
+          <p>{t('size.bbsc_p1', { size: sizeLabel, band, diff: cup.diff, volume: volumeCc })}</p>
+          <p>{t('size.bbsc_p2', { size: sizeLabel })}</p>
+          <h3 class="text-xl font-bold text-ink pt-2">{t('size.bbsc_h3', { size: sizeLabel })}</h3>
+          <ul class="list-disc ps-6 space-y-2">
+            <li><strong>{t('size.bbsc_li1_b')}</strong> {t('size.bbsc_li1')}</li>
+            <li><strong>{t('size.bbsc_li2_b')}</strong> {t('size.bbsc_li2')}</li>
+            <li><strong>{t('size.bbsc_li3_b')}</strong> {t('size.bbsc_li3')}</li>
+          </ul>
+        </div>
+      )}
+
+      {isFullFigureFullBust && (
+        <div class="space-y-4 text-body leading-relaxed">
+          <p>{t('size.fffb_p1', { size: sizeLabel, volume: volumeCc, grams: massGrams, lbs: massLbs, pairKg })}</p>
+          <p>{t('size.fffb_p2')}</p>
+          <h3 class="text-xl font-bold text-ink pt-2">{t('size.fffb_h3', { size: sizeLabel })}</h3>
+          <ul class="list-disc ps-6 space-y-2">
+            <li><strong>{t('size.fffb_li1_b')}</strong> {t('size.fffb_li1')}</li>
+            <li><strong>{t('size.fffb_li2_b')}</strong> {t('size.fffb_li2')}</li>
+            <li><strong>{t('size.fffb_li3_b')}</strong> {t('size.fffb_li3')}</li>
+          </ul>
+        </div>
+      )}
+
+      {isMidRange && (
+        <div class="space-y-4 text-body leading-relaxed">
+          <p>{t('size.mid_p1', { size: sizeLabel, band, diff: cup.diff, volume: volumeCc, grams: massGrams })}</p>
+          <p>{t('size.mid_p2', { size: sizeLabel })}</p>
+        </div>
+      )}
+
+      <div class="p-6 bg-primary/5 border border-primary/20 rounded-2xl mt-6">
+        <h4 class="font-bold text-primary mb-2">{t('size.golden_title')}</h4>
+        <p class="text-sm text-body">
+          {t('size.golden_body', {
+            cup: cup.name,
+            band,
+            volume: volumeCc,
+            nextBand: band + 2,
+            sisterUp: sisterUpStr || t('size.sister_fallback'),
+          })}
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-12 space-y-6">
+      <h2 class="text-2xl font-bold text-ink">{t('size.faq_h2', { size: sizeLabel })}</h2>
+      <div class="space-y-4">
+        {faqSchema.mainEntity.map((item) => (
+          <details class="bg-surface border border-hairline rounded-2xl p-5 cursor-pointer group shadow-sm hover:border-primary/40 transition-colors">
+            <summary class="font-bold text-ink flex justify-between items-center list-none text-sm md:text-base">
+              <span>{item.name}</span>
+              <span class="text-primary group-open:rotate-180 transition-transform" aria-hidden="true">&darr;</span>
+            </summary>
+            <p class="mt-4 text-body text-sm leading-relaxed">{item.acceptedAnswer.text}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

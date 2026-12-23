@@ -1,0 +1,163 @@
+---
+import { BAND_CONVERSION_MATRIX, CUP_CONVERSION_MATRIX } from '../../utils/braSizing';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+---
+
+<section id="interactive-matrix" class="bg-surface border border-hairline rounded-2xl shadow-sm p-4 sm:p-6 md:p-8 mb-12" aria-labelledby="chart-heading">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-hairline">
+    <div>
+      <h2 id="chart-heading" class="text-xl sm:text-2xl font-bold text-ink">{t('chart.section_h2')}</h2>
+      <p class="text-xs sm:text-sm text-body mt-1">{t('chart.section_sub')}</p>
+    </div>
+
+    <div class="w-full md:w-64 flex-shrink-0">
+      <label for="page-matrix-search" class="sr-only">{t('calc.search_label')}</label>
+      <div class="relative">
+        <input
+          type="text"
+          id="page-matrix-search"
+          placeholder={t('calc.search_placeholder')}
+          class="w-full h-10 px-3.5 ps-9 bg-canvas border border-hairline rounded-xl text-xs text-ink placeholder:text-mute/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all duration-200"
+        />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-mute absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-8">
+    <h3 class="text-xs sm:text-sm font-bold text-primary uppercase tracking-wider mb-3 flex items-center justify-between">
+      <span>{t('chart.band_h3')}</span>
+      <span class="text-[11px] text-mute font-normal">US / UK / EU / FR / AU / JP / IN / HK / KR / SG</span>
+    </h3>
+    <div class="overflow-x-auto -mx-2 px-2 max-h-[380px] rounded-xl border border-hairline">
+      <table class="w-full text-start text-xs sm:text-sm text-body min-w-[720px] border-collapse relative">
+        <thead class="sticky top-0 bg-canvas-soft-2 text-ink shadow-2xs z-10">
+          <tr class="border-b border-hairline">
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_us')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_uk')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_eu')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_fr')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_au')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_jp')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_in')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_hk')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_kr')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_sg')}</th>
+          </tr>
+        </thead>
+        <tbody id="page-band-matrix-body" class="divide-y divide-hairline bg-surface">
+          {BAND_CONVERSION_MATRIX.map(row => (
+            <tr class="transition-colors hover:bg-canvas-soft-2/50">
+              <th scope="row" class="py-3 px-3.5 font-semibold text-ink">{row.us}</th>
+              <td class="py-3 px-3.5">{row.uk}</td>
+              <td class="py-3 px-3.5">{row.eu}</td>
+              <td class="py-3 px-3.5">{row.fr}</td>
+              <td class="py-3 px-3.5">{row.au}</td>
+              <td class="py-3 px-3.5">{row.jp}</td>
+              <td class="py-3 px-3.5">{row.in}</td>
+              <td class="py-3 px-3.5">{row.hk}</td>
+              <td class="py-3 px-3.5">{row.kr}</td>
+              <td class="py-3 px-3.5">{row.sg}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <h3 class="text-xs sm:text-sm font-bold text-primary uppercase tracking-wider mb-3 flex items-center justify-between">
+      <span>{t('chart.cup_h3')}</span>
+      <span class="text-[11px] text-mute font-normal">US / UK / EU / AU / JP / IN / HK / KR / SG</span>
+    </h3>
+    <div class="overflow-x-auto -mx-2 px-2 max-h-[440px] rounded-xl border border-hairline">
+      <table class="w-full text-start text-xs sm:text-sm text-body min-w-[720px] border-collapse relative">
+        <thead class="sticky top-0 bg-canvas-soft-2 text-ink shadow-2xs z-10">
+          <tr class="border-b border-hairline">
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_us')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_uk')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_eu')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_au')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_jp')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_in')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_hk')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_kr')}</th>
+            <th scope="col" class="py-3 px-3.5 font-semibold">{t('calc.col_sg')}</th>
+          </tr>
+        </thead>
+        <tbody id="page-cup-matrix-body" class="divide-y divide-hairline bg-surface">
+          {CUP_CONVERSION_MATRIX.map(row => (
+            <tr class="transition-colors hover:bg-canvas-soft-2/50">
+              <th scope="row" class="py-3 px-3.5 font-semibold text-ink">{row.us}</th>
+              <td class="py-3 px-3.5">{row.uk}</td>
+              <td class="py-3 px-3.5">{row.eu}</td>
+              <td class="py-3 px-3.5">{row.au}</td>
+              <td class="py-3 px-3.5">{row.jp}</td>
+              <td class="py-3 px-3.5">{row.in}</td>
+              <td class="py-3 px-3.5">{row.hk}</td>
+              <td class="py-3 px-3.5">{row.kr}</td>
+              <td class="py-3 px-3.5">{row.sg}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-8 p-5 bg-canvas rounded-xl border border-hairline">
+    <h3 class="text-sm sm:text-base font-bold text-ink mb-2">
+      {t('chart.nuances_h3')}
+    </h3>
+    <p class="text-xs sm:text-sm text-body leading-relaxed mb-3">
+      {t('chart.nuances_lead')}
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-body">
+      <div class="p-3.5 bg-surface rounded-lg border border-hairline">
+        <strong class="text-ink block mb-1">{t('chart.usa_prog_h')}</strong>
+        <p>{t('chart.usa_prog_p')}</p>
+      </div>
+      <div class="p-3.5 bg-surface rounded-lg border border-hairline">
+        <strong class="text-ink block mb-1">{t('chart.uk_prog_h')}</strong>
+        <p>{t('chart.uk_prog_p')}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initChartFilter() {
+    const searchInput = document.getElementById('page-matrix-search') as HTMLInputElement | null;
+    const bandRows = document.querySelectorAll('#page-band-matrix-body tr');
+    const cupRows = document.querySelectorAll('#page-cup-matrix-body tr');
+    if (!searchInput || searchInput.dataset.bound === '1') return;
+    searchInput.dataset.bound = '1';
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      const filterRows = (rows: NodeListOf<Element>) => {
+        rows.forEach(row => {
+          const text = row.textContent?.toLowerCase() || '';
+          if (!query || text.includes(query)) {
+            (row as HTMLElement).style.display = '';
+            if (query && text.includes(query)) (row as HTMLElement).classList.add('bg-accent/15');
+            else (row as HTMLElement).classList.remove('bg-accent/15');
+          } else {
+            (row as HTMLElement).style.display = 'none';
+          }
+        });
+      };
+      filterRows(bandRows);
+      filterRows(cupRows);
+    });
+  }
+
+  document.addEventListener('astro:page-load', initChartFilter);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initChartFilter);
+  else initChartFilter();
+</script>

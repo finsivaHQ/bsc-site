@@ -1,87 +1,50 @@
 ---
-const faqs = [
-  {
-    "question": "How do I measure my bra size accurately at home?",
-    "answer": "Take two measurements using a soft tape measure: your band size (snugly under the bust) and your bust size (loosely over the fullest part). Enter these into our calculator for an instant recommended size."
-  },
-  {
-    "question": "How does the bra size calculator determine my size?",
-    "answer": "Our calculator compares your bust and band measurements against modern international sizing standards (US, UK, EU, AU) to provide your baseline size and exact sister sizes."
-  },
-  {
-    "question": "What are sister sizes and how do I use them?",
-    "answer": "Sister sizes are bras with the same cup volume but different band sizes (e.g., 34C and 32D). If a band feels too loose or tight, stepping up or down to a sister size maintains your cup fit."
-  },
-  {
-    "question": "Should I measure bra size in inches or cm?",
-    "answer": "You can use either! Our calculator supports both inches and centimeters, as well as US/CA, UK, EU, and AU international sizing standards."
-  },
-  {
-    "question": "How often should I re-measure my bra size?",
-    "answer": "We recommend measuring every 6 months, or whenever you experience weight fluctuations, hormonal shifts, pregnancy, or changes in exercise routines."
-  },
-  {
-    "question": "Where can I find the full international bra size conversion chart?",
-    "answer": "We provide a complete, interactive bra size chart on our Size Chart page comparing US, UK, EU, and AU sizing bands and cups."
-  },
-  {
-    "question": "What if my measurements fall between two band sizes?",
-    "answer": "If your underbust measurement falls between even sizes (for example, 31 inches), we recommend trying both the adjacent band size (32) and exploring sister sizes to find your preferred firmness."
-  },
-  {
-    "question": "Why does my recommended bra size vary between different brands?",
-    "answer": "Bra sizes vary across manufacturers due to differences in fabric elasticity, underwire curvature, cup depth, and regional sizing conventions. Our calculator provides an objective baseline to help you adjust."
-  },
-  {
-    "question": "How do I know if my bra band is fitting correctly?",
-    "answer": "A well-fitted band should sit level around your ribcage, firm enough that you can slide two fingers comfortably underneath. If the band rides up your back, it is likely too loose."
-  },
-  {
-    "question": "Can I convert my size across US, UK, EU, and Australian sizing systems?",
-    "answer": "Yes. Our tool automatically converts your recommended baseline size across US/CA, UK, EU, and AU sizing systems so you can shop international lingerie brands with confidence."
-  },
-  {
-    "question": "Should I re-measure my bra size when my body measurements change?",
-    "answer": "Yes. Re-measuring every 6 months or after weight shifts, fitness changes, pregnancy, or postpartum transitions helps ensure your garments continue to provide comfortable support."
-  }
-];
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
-const schemaList = faqs.map(faq => ({
-  "@type": "Question",
-  "name": faq.question,
-  "acceptedAnswer": {
-    "@type": "Answer",
-    "text": faq.answer
-  }
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+
+const faqs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => ({
+  question: t(`faq.q${n}`),
+  answer: t(`faq.a${n}`),
+}));
+
+const schemaList = faqs.map((faq) => ({
+  '@type': 'Question',
+  name: faq.question,
+  acceptedAnswer: {
+    '@type': 'Answer',
+    text: faq.answer,
+  },
 }));
 
 const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": schemaList
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: schemaList,
 };
 ---
 
 <section id="faq" class="py-8 sm:py-12 md:py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto border-t border-hairline">
-  <div class="mb-6 sm:mb-8 text-center md:text-left">
+  <div class="mb-6 sm:mb-8 text-center md:text-start">
     <span class="inline-block py-0.5 px-2.5 rounded-full bg-canvas-soft-2 border border-hairline text-[11px] font-semibold uppercase tracking-widest text-primary mb-2">
-      FAQ
+      {t('faq.badge')}
     </span>
-    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-ink mb-2 font-sans tracking-tight">Frequently Asked Questions</h2>
+    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-ink mb-2 font-sans tracking-tight">{t('faq.h2')}</h2>
     <p class="text-xs sm:text-sm text-body max-w-xl font-sans">
-      Everything you need to know about measuring, bra sizing, and finding your most comfortable fit.
+      {t('faq.lead')}
     </p>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-start">
     {faqs.map((faq, index) => (
-      <details 
+      <details
         class={`group bg-canvas-soft border border-hairline rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-primary/50 transition-all duration-200 shadow-xs hover:shadow-sm ${index >= 6 ? 'faq-extra hidden' : ''}`}
       >
         <summary class="flex justify-between items-center font-semibold text-xs sm:text-sm text-ink list-none font-sans leading-snug">
-          <span class="pr-3">{faq.question}</span>
+          <span class="pe-3">{faq.question}</span>
           <span class="transition-transform duration-200 group-open:rotate-180 text-primary bg-canvas border border-hairline p-1 rounded-full shadow-xs flex-shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9"/>
             </svg>
           </span>
@@ -95,12 +58,13 @@ const jsonLd = {
 
   {faqs.length > 6 && (
     <div class="mt-6 text-center">
-      <button 
-        id="toggle-faq-btn" 
+      <button
+        id="toggle-faq-btn"
+        type="button"
         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface border border-hairline text-xs font-semibold text-ink hover:text-primary hover:border-primary/50 transition-all shadow-xs cursor-pointer"
       >
-        <span id="toggle-faq-text">View All {faqs.length} Questions</span>
-        <svg id="toggle-faq-icon" class="w-3.5 h-3.5 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span id="toggle-faq-text">{t('faq.view_all', { count: faqs.length })}</span>
+        <svg id="toggle-faq-icon" class="w-3.5 h-3.5 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="6 9 12 15 18 9"/>
         </svg>
       </button>
@@ -108,31 +72,30 @@ const jsonLd = {
   )}
 </section>
 
-<!-- Inject FAQ JSON-LD for SEO -->
 <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
 <script is:inline>
   function setupFaqToggle() {
-    const btn = document.getElementById('toggle-faq-btn');
+    var btn = document.getElementById('toggle-faq-btn');
     if (!btn) return;
-    
-    let expanded = false;
-    btn.onclick = () => {
+    var tr = function (k, v) { return typeof window.bscT === 'function' ? window.bscT(k, v) : k; };
+    var expanded = false;
+    btn.onclick = function () {
       expanded = !expanded;
-      const extras = document.querySelectorAll('.faq-extra');
-      const textSpan = document.getElementById('toggle-faq-text');
-      const iconSvg = document.getElementById('toggle-faq-icon');
-      
-      extras.forEach(el => {
+      var extras = document.querySelectorAll('.faq-extra');
+      var textSpan = document.getElementById('toggle-faq-text');
+      var iconSvg = document.getElementById('toggle-faq-icon');
+
+      extras.forEach(function (el) {
         if (expanded) {
           el.classList.remove('hidden');
         } else {
           el.classList.add('hidden');
         }
       });
-      
+
       if (textSpan) {
-        textSpan.textContent = expanded ? 'Show Fewer Questions' : `View All ${extras.length + 6} Questions`;
+        textSpan.textContent = expanded ? tr('faq.show_fewer') : tr('faq.view_all', { count: extras.length + 6 });
       }
       if (iconSvg) {
         iconSvg.style.transform = expanded ? 'rotate(180deg)' : 'rotate(0deg)';
@@ -149,7 +112,6 @@ const jsonLd = {
 </script>
 
 <style>
-  /* Remove default Safari/Chrome disclosure triangle */
   details > summary::-webkit-details-marker {
     display: none;
   }

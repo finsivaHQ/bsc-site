@@ -6,6 +6,7 @@ export interface BraSizeInput {
 
 export interface InternationalSize {
   location: string;
+  locKey?: string;
   band: string;
   cup: string;
   isSecondary?: boolean;
@@ -23,6 +24,7 @@ export interface BraSizeResult {
 export interface BraValidationResponse {
   isValid: boolean;
   error?: string;
+  errorCode?: string;
   fieldWithError?: 'underbust' | 'overbust' | 'both';
   result?: BraSizeResult;
 }
@@ -85,42 +87,42 @@ export function validateAndCalculateBraSize(input: BraSizeInput): BraValidationR
   const { underbust, overbust, unit } = input;
 
   if (typeof underbust !== 'number' || isNaN(underbust) || !isFinite(underbust)) {
-    return { isValid: false, error: 'Please enter a valid numeric band size.', fieldWithError: 'underbust' };
+    return { isValid: false, errorCode: 'invalid_underbust', error: 'Please enter a valid numeric band size.', fieldWithError: 'underbust' };
   }
   if (typeof overbust !== 'number' || isNaN(overbust) || !isFinite(overbust)) {
-    return { isValid: false, error: 'Please enter a valid numeric bust size.', fieldWithError: 'overbust' };
+    return { isValid: false, errorCode: 'invalid_overbust', error: 'Please enter a valid numeric bust size.', fieldWithError: 'overbust' };
   }
 
   if (underbust <= 0) {
-    return { isValid: false, error: 'Band size must be greater than zero.', fieldWithError: 'underbust' };
+    return { isValid: false, errorCode: 'zero_underbust', error: 'Band size must be greater than zero.', fieldWithError: 'underbust' };
   }
   if (overbust <= 0) {
-    return { isValid: false, error: 'Bust size must be greater than zero.', fieldWithError: 'overbust' };
+    return { isValid: false, errorCode: 'zero_overbust', error: 'Bust size must be greater than zero.', fieldWithError: 'overbust' };
   }
 
   if (unit === 'in') {
     if (underbust < 20 || underbust > 60) {
-      return { isValid: false, error: 'Please enter a band size between 20 and 60 inches.', fieldWithError: 'underbust' };
+      return { isValid: false, errorCode: 'range_underbust_in', error: 'Please enter a band size between 20 and 60 inches.', fieldWithError: 'underbust' };
     }
     if (overbust < 22 || overbust > 80) {
-      return { isValid: false, error: 'Please enter a bust size between 22 and 80 inches.', fieldWithError: 'overbust' };
+      return { isValid: false, errorCode: 'range_overbust_in', error: 'Please enter a bust size between 22 and 80 inches.', fieldWithError: 'overbust' };
     }
   } else {
     if (underbust < 50 || underbust > 150) {
-      return { isValid: false, error: 'Please enter a band size between 50 and 150 cm.', fieldWithError: 'underbust' };
+      return { isValid: false, errorCode: 'range_underbust_cm', error: 'Please enter a band size between 50 and 150 cm.', fieldWithError: 'underbust' };
     }
     if (overbust < 55 || overbust > 200) {
-      return { isValid: false, error: 'Please enter a bust size between 55 and 200 cm.', fieldWithError: 'overbust' };
+      return { isValid: false, errorCode: 'range_overbust_cm', error: 'Please enter a bust size between 55 and 200 cm.', fieldWithError: 'overbust' };
     }
   }
 
   if (overbust < underbust) {
-    return { isValid: false, error: 'Bust size must be equal to or larger than band size.', fieldWithError: 'overbust' };
+    return { isValid: false, errorCode: 'bust_lt_band', error: 'Bust size must be equal to or larger than band size.', fieldWithError: 'overbust' };
   }
 
   const result = calculateBraSize(input);
   if (!result) {
-    return { isValid: false, error: 'Unable to calculate bra size with provided measurements.' };
+    return { isValid: false, errorCode: 'unable', error: 'Unable to calculate bra size with provided measurements.' };
   }
 
   return { isValid: true, result };
@@ -216,18 +218,18 @@ export function calculateBraSize(input: BraSizeInput): BraSizeResult | null {
   const looseSize = `${usBand + 2}${US_CUPS[Math.max(usCupIndex - 1, 0)]}`;
 
   const internationalSizes: InternationalSize[] = [
-    { location: 'US / CA', band: `${usBand}`, cup: usCup },
-    { location: 'UK', band: `${usBand}`, cup: ukCup },
-    { location: 'US / CA (Underbust +4)*', band: `${plus4Band}`, cup: plus4UsCup, isSecondary: true },
-    { location: 'UK (Underbust +4)*', band: `${plus4Band}`, cup: plus4UkCup, isSecondary: true },
-    { location: 'EU (EN 13402)', band: `${euBand} cm`, cup: euCup },
-    { location: 'FR / BE / ES', band: `${frBand} cm`, cup: euCup },
-    { location: 'Australia / New Zealand', band: `${auBand}`, cup: auCup },
-    { location: 'Japan (JP)', band: `${jpBand}`, cup: jpCup },
-    { location: 'India (IN)', band: `${inBand}`, cup: inCup },
-    { location: 'Hong Kong (HK)', band: `${hkBand} cm`, cup: hkCup },
-    { location: 'South Korea (KR)', band: `${krBand} cm`, cup: krCup },
-    { location: 'Singapore (SG)', band: `${sgBand} cm`, cup: sgCup },
+    { location: 'US / CA', locKey: 'calc.loc_us', band: `${usBand}`, cup: usCup },
+    { location: 'UK', locKey: 'calc.loc_uk', band: `${usBand}`, cup: ukCup },
+    { location: 'US / CA (Underbust +4)*', locKey: 'calc.loc_us_p4', band: `${plus4Band}`, cup: plus4UsCup, isSecondary: true },
+    { location: 'UK (Underbust +4)*', locKey: 'calc.loc_uk_p4', band: `${plus4Band}`, cup: plus4UkCup, isSecondary: true },
+    { location: 'EU (EN 13402)', locKey: 'calc.loc_eu', band: `${euBand} cm`, cup: euCup },
+    { location: 'FR / BE / ES', locKey: 'calc.loc_fr', band: `${frBand} cm`, cup: euCup },
+    { location: 'Australia / New Zealand', locKey: 'calc.loc_au', band: `${auBand}`, cup: auCup },
+    { location: 'Japan (JP)', locKey: 'calc.loc_jp', band: `${jpBand}`, cup: jpCup },
+    { location: 'India (IN)', locKey: 'calc.loc_in', band: `${inBand}`, cup: inCup },
+    { location: 'Hong Kong (HK)', locKey: 'calc.loc_hk', band: `${hkBand} cm`, cup: hkCup },
+    { location: 'South Korea (KR)', locKey: 'calc.loc_kr', band: `${krBand} cm`, cup: krCup },
+    { location: 'Singapore (SG)', locKey: 'calc.loc_sg', band: `${sgBand} cm`, cup: sgCup },
   ];
 
   return {

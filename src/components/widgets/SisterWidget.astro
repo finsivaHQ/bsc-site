@@ -1,0 +1,190 @@
+---
+import { US_CUPS, BAND_CONVERSION_MATRIX } from '../../utils/braSizing';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const availableBands = BAND_CONVERSION_MATRIX.map(row => row.us);
+const availableCups = US_CUPS;
+---
+
+<section class="bg-surface border border-hairline rounded-2xl shadow-sm p-4 sm:p-6 md:p-10 mb-12" aria-labelledby="sister-heading">
+  <h2 id="sister-heading" class="sr-only">{t('sis.sr_title')}</h2>
+
+  <form id="sister-form" action="#" onsubmit="event.preventDefault();" class="space-y-6 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+      <div>
+        <label for="sister-band-select" class="block text-sm font-semibold text-ink mb-1.5">
+          {t('sis.band_label')}
+        </label>
+        <select
+          id="sister-band-select"
+          class="w-full h-12 px-4 bg-surface border border-hairline rounded-xl text-base text-ink font-medium focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 cursor-pointer transition-all"
+        >
+          {availableBands.map(b => (
+            <option value={b} selected={b === 34}>{b}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label for="sister-cup-select" class="block text-sm font-semibold text-ink mb-1.5">
+          {t('sis.cup_label')}
+        </label>
+        <select
+          id="sister-cup-select"
+          class="w-full h-12 px-4 bg-surface border border-hairline rounded-xl text-base text-ink font-medium focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 cursor-pointer transition-all"
+        >
+          {availableCups.map(c => (
+            <option value={c} selected={c === 'C'}>{c}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <button
+        type="submit"
+        id="sister-calc-btn"
+        class="w-full sm:w-auto h-12 px-8 bg-primary hover:bg-primary-hover active:translate-y-[1px] text-white font-bold text-base rounded-xl shadow-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+      >
+        {t('sis.btn')}
+      </button>
+    </div>
+  </form>
+
+  <div id="sister-results-area" class="bg-canvas-soft-2 border border-hairline rounded-2xl p-5 sm:p-8 transition-all duration-300">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-hairline">
+      <div>
+        <span class="text-xs font-bold text-primary uppercase tracking-widest block mb-1">{t('sis.eyebrow')}</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-ink">
+          {t('sis.heading')} <span id="sister-entered-label" class="text-primary font-bold" dir="ltr">34C</span>
+        </h3>
+      </div>
+      <button
+        type="button"
+        id="copy-sister-btn"
+        class="h-10 px-4 bg-surface hover:bg-canvas-soft-2 border border-hairline rounded-xl text-xs font-semibold text-ink transition-all duration-200 flex items-center gap-2 shadow-2xs cursor-pointer self-start sm:self-auto"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span id="copy-sister-text">{t('sis.copy_btn')}</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-start">
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs flex flex-col justify-between">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-canvas-soft-2 border border-hairline text-[11px] font-semibold text-body mb-2">
+            {t('calc.smaller_band')}
+          </span>
+          <div id="sister-tight-display" class="text-2xl sm:text-3xl font-bold text-ink my-1" dir="ltr">32D</div>
+        </div>
+        <p class="text-[11px] text-mute leading-snug mt-2 pt-2 border-t border-hairline/60">
+          <strong>{t('sis.loose_note_b')}</strong> {t('sis.loose_note')}
+        </p>
+      </div>
+
+      <div class="bg-canvas-soft-2 border-2 border-primary/40 rounded-xl p-4 text-center shadow-xs flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute top-0 end-0 bg-primary text-on-primary text-[10px] font-bold px-2 py-0.5 rounded-bl-lg uppercase tracking-wider">
+          {t('sis.current_size')}
+        </div>
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-surface border border-hairline text-[11px] font-bold text-primary mb-2">
+            {t('sis.current_badge')}
+          </span>
+          <div id="sister-current-display" class="text-3xl sm:text-4xl font-bold text-ink my-1" dir="ltr">34C</div>
+        </div>
+        <p class="text-[11px] text-body font-medium leading-snug mt-2 pt-2 border-t border-hairline">
+          {t('sis.baseline_sub')}
+        </p>
+      </div>
+
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs flex flex-col justify-between">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-canvas-soft-2 border border-hairline text-[11px] font-semibold text-body mb-2">
+            {t('calc.larger_band')}
+          </span>
+          <div id="sister-loose-display" class="text-2xl sm:text-3xl font-bold text-ink my-1" dir="ltr">36B</div>
+        </div>
+        <p class="text-[11px] text-mute leading-snug mt-2 pt-2 border-t border-hairline/60">
+          <strong>{t('sis.tight_note_b')}</strong> {t('sis.tight_note')}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function tr(key: string, vars?: Record<string, string | number>): string {
+    const fn = (window as unknown as { bscT?: (k: string, v?: Record<string, string | number>) => string }).bscT;
+    if (typeof fn === 'function') return fn(key, vars);
+    return key;
+  }
+
+  function initSisterCalc() {
+    const form = document.getElementById('sister-form');
+    if (!form || form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
+
+    const bandSelect = document.getElementById('sister-band-select') as HTMLSelectElement;
+    const cupSelect = document.getElementById('sister-cup-select') as HTMLSelectElement;
+    const calcBtn = document.getElementById('sister-calc-btn');
+    const enteredLabel = document.getElementById('sister-entered-label');
+    const tightDisplay = document.getElementById('sister-tight-display');
+    const currentDisplay = document.getElementById('sister-current-display');
+    const looseDisplay = document.getElementById('sister-loose-display');
+    const copyBtn = document.getElementById('copy-sister-btn');
+    const copyText = document.getElementById('copy-sister-text');
+
+    const cupsList = ['AA', 'A', 'B', 'C', 'D', 'DD', 'DDD', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'];
+
+    function updateSisterSizes() {
+      if (!bandSelect || !cupSelect) return;
+      const band = parseInt(bandSelect.value, 10);
+      const cup = cupSelect.value;
+      const cupIndex = cupsList.indexOf(cup);
+
+      if (enteredLabel) enteredLabel.textContent = `${band}${cup}`;
+      if (currentDisplay) currentDisplay.textContent = `${band}${cup}`;
+
+      if (tightDisplay) {
+        const smallerBand = band - 2;
+        const largerCup = cupIndex >= 0 && cupIndex < cupsList.length - 1 ? cupsList[cupIndex + 1] : null;
+        tightDisplay.textContent = smallerBand >= 28 && largerCup ? `${smallerBand}${largerCup}` : tr('sis.na');
+      }
+
+      if (looseDisplay) {
+        const largerBand = band + 2;
+        const smallerCup = cupIndex > 0 ? cupsList[cupIndex - 1] : null;
+        looseDisplay.textContent = largerBand <= 44 && smallerCup ? `${largerBand}${smallerCup}` : tr('sis.na');
+      }
+    }
+
+    calcBtn?.addEventListener('click', updateSisterSizes);
+    bandSelect?.addEventListener('change', updateSisterSizes);
+    cupSelect?.addEventListener('change', updateSisterSizes);
+
+    if (copyBtn && copyText) {
+      copyBtn.addEventListener('click', async () => {
+        const tight = tightDisplay?.textContent || '';
+        const curr = currentDisplay?.textContent || '';
+        const loose = looseDisplay?.textContent || '';
+        const textToCopy = tr('sis.copy_text', { curr, tight, loose });
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          copyText.textContent = tr('calc.copied');
+          setTimeout(() => { if (copyText) copyText.textContent = tr('sis.copy_btn'); }, 2000);
+        } catch (e) {
+          console.error('Clipboard copy failed', e);
+        }
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSisterCalc);
+  else initSisterCalc();
+  document.addEventListener('astro:page-load', initSisterCalc);
+</script>

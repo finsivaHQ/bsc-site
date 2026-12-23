@@ -1,0 +1,13 @@
+---
+import SizeDetailView from '../../../views/SizeDetailView.astro';
+import { nonDefaultLangs } from '../../../i18n/ui';
+import { buildSizeEntries } from '../../../utils/sizePaths';
+
+export function getStaticPaths() {
+  const entries = buildSizeEntries();
+  return nonDefaultLangs.flatMap((lang) =>
+    entries.map(({ size, props }) => ({ params: { lang, size }, props }))
+  );
+}
+---
+<SizeDetailView {...Astro.props} />

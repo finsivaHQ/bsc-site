@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import BlogPostView from '../../../views/BlogPostView.astro';
+import { nonDefaultLangs } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const rootPosts = await getCollection('blog', (p) => !p.id.includes('/'));
+  return nonDefaultLangs.flatMap((lang) =>
+    rootPosts.map((post) => ({ params: { lang, slug: post.id } }))
+  );
+}
+
+const { slug } = Astro.params;
+---
+<BlogPostView slug={slug} />

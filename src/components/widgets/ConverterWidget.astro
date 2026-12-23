@@ -1,0 +1,294 @@
+---
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+---
+
+<section class="bg-surface border border-hairline rounded-2xl shadow-sm p-4 sm:p-6 md:p-10 mb-12" aria-labelledby="converter-heading">
+  <h2 id="converter-heading" class="sr-only">{t('conv.sr_title')}</h2>
+
+  <form id="converter-form" action="#" onsubmit="event.preventDefault();" class="space-y-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+      <div>
+        <label for="system-select" class="block text-sm font-semibold text-ink mb-1.5">
+          {t('conv.step1')}
+        </label>
+        <select
+          id="system-select"
+          class="w-full h-12 px-4 bg-surface border border-hairline rounded-xl text-base text-ink font-medium focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 cursor-pointer transition-all"
+        >
+          <option value="US" selected>{t('conv.opt_us')}</option>
+          <option value="UK">{t('conv.opt_uk')}</option>
+          <option value="EU">{t('conv.opt_eu')}</option>
+          <option value="FR">{t('conv.opt_fr')}</option>
+          <option value="AU">{t('conv.opt_au')}</option>
+          <option value="JP">{t('conv.opt_jp')}</option>
+          <option value="IN">{t('conv.opt_in')}</option>
+          <option value="HK">{t('conv.opt_hk')}</option>
+          <option value="KR">{t('conv.opt_kr')}</option>
+          <option value="SG">{t('conv.opt_sg')}</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="band-select" class="block text-sm font-semibold text-ink mb-1.5">
+          {t('conv.step2')}
+        </label>
+        <select
+          id="band-select"
+          class="w-full h-12 px-4 bg-surface border border-hairline rounded-xl text-base text-ink font-medium focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 cursor-pointer transition-all"
+        ></select>
+      </div>
+
+      <div>
+        <label for="cup-select" class="block text-sm font-semibold text-ink mb-1.5">
+          {t('conv.step3')}
+        </label>
+        <select
+          id="cup-select"
+          class="w-full h-12 px-4 bg-surface border border-hairline rounded-xl text-base text-ink font-medium focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 cursor-pointer transition-all"
+        ></select>
+      </div>
+    </div>
+
+    <div>
+      <button
+        type="submit"
+        id="convert-btn"
+        class="w-full sm:w-auto h-12 px-8 bg-primary hover:bg-primary-hover active:translate-y-[1px] text-white font-bold text-base rounded-xl shadow-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+      >
+        {t('conv.btn')}
+      </button>
+    </div>
+  </form>
+
+  <div id="converter-results" class="bg-canvas-soft-2 border border-hairline rounded-2xl p-5 sm:p-8 transition-all duration-300">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-hairline">
+      <div>
+        <span class="text-xs font-bold text-primary uppercase tracking-widest block mb-1">{t('conv.res_eyebrow')}</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-ink">
+          {t('conv.entered')} <span id="entered-size-display" class="text-primary font-bold" dir="ltr">34C (US)</span>
+        </h3>
+      </div>
+      <button
+        type="button"
+        id="copy-converter-btn"
+        class="h-10 px-4 bg-surface hover:bg-canvas-soft-2 border border-hairline rounded-xl text-xs font-semibold text-ink transition-all duration-200 flex items-center gap-2 shadow-2xs cursor-pointer self-start sm:self-auto"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span id="copy-converter-text">{t('conv.copy_btn')}</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 text-start">
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_us')}</span>
+        <div id="res-us" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">34C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_uk')}</span>
+        <div id="res-uk" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">34C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_eu')}</span>
+        <div id="res-eu" class="text-2xl sm:text-3xl font-bold text-primary" dir="ltr">75C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_fr')}</span>
+        <div id="res-fr" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">90C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_au')}</span>
+        <div id="res-au" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">12C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_jp')}</span>
+        <div id="res-jp" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">75C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_in')}</span>
+        <div id="res-in" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">34C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_hk')}</span>
+        <div id="res-hk" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">75C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_kr')}</span>
+        <div id="res-kr" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">75C</div>
+      </div>
+      <div class="bg-surface border border-hairline rounded-xl p-4 text-center shadow-2xs">
+        <span class="text-[11px] font-semibold text-mute uppercase tracking-wider block mb-1">{t('conv.country_sg')}</span>
+        <div id="res-sg" class="text-2xl sm:text-3xl font-bold text-ink" dir="ltr">75C</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function tr(key: string, vars?: Record<string, string | number>): string {
+    const fn = (window as unknown as { bscT?: (k: string, v?: Record<string, string | number>) => string }).bscT;
+    if (typeof fn === 'function') return fn(key, vars);
+    return key;
+  }
+
+  function initConverter() {
+    const form = document.getElementById('converter-form');
+    if (!form || form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
+
+    const systemSelect = document.getElementById('system-select') as HTMLSelectElement;
+    const bandSelect = document.getElementById('band-select') as HTMLSelectElement;
+    const cupSelect = document.getElementById('cup-select') as HTMLSelectElement;
+    const convertBtn = document.getElementById('convert-btn');
+    const enteredSizeDisplay = document.getElementById('entered-size-display');
+
+    const resUS = document.getElementById('res-us');
+    const resUK = document.getElementById('res-uk');
+    const resEU = document.getElementById('res-eu');
+    const resFR = document.getElementById('res-fr');
+    const resAU = document.getElementById('res-au');
+    const resJP = document.getElementById('res-jp');
+    const resIN = document.getElementById('res-in');
+    const resHK = document.getElementById('res-hk');
+    const resKR = document.getElementById('res-kr');
+    const resSG = document.getElementById('res-sg');
+    const copyBtn = document.getElementById('copy-converter-btn');
+    const copyText = document.getElementById('copy-converter-text');
+
+    const BAND_DATA = [
+      { us: 28, eu: 60, fr: 75, au: 6 },
+      { us: 30, eu: 65, fr: 80, au: 8 },
+      { us: 32, eu: 70, fr: 85, au: 10 },
+      { us: 34, eu: 75, fr: 90, au: 12 },
+      { us: 36, eu: 80, fr: 95, au: 14 },
+      { us: 38, eu: 85, fr: 100, au: 16 },
+      { us: 40, eu: 90, fr: 105, au: 18 },
+      { us: 42, eu: 95, fr: 110, au: 20 },
+      { us: 44, eu: 100, fr: 115, au: 22 },
+    ];
+
+    const CUP_DATA = [
+      { uk: 'AA', us: 'AA', eu: 'AA' },
+      { uk: 'A', us: 'A', eu: 'A' },
+      { uk: 'B', us: 'B', eu: 'B' },
+      { uk: 'C', us: 'C', eu: 'C' },
+      { uk: 'D', us: 'D', eu: 'D' },
+      { uk: 'DD', us: 'DD', eu: 'E' },
+      { uk: 'E', us: 'DDD/F', eu: 'F' },
+      { uk: 'F', us: 'G', eu: 'G' },
+      { uk: 'FF', us: 'H', eu: 'H' },
+      { uk: 'G', us: 'I', eu: 'I' },
+      { uk: 'GG', us: 'J', eu: 'J' },
+      { uk: 'H', us: 'K', eu: 'K' },
+    ];
+
+    function populateSelectors() {
+      if (!systemSelect || !bandSelect || !cupSelect) return;
+      const sys = systemSelect.value;
+      const currentCup = cupSelect.value || 'C';
+
+      bandSelect.innerHTML = '';
+      BAND_DATA.forEach(row => {
+        const val = ['US', 'UK', 'IN'].includes(sys) ? row.us : ['EU', 'JP', 'HK', 'KR', 'SG'].includes(sys) ? row.eu : sys === 'FR' ? row.fr : row.au;
+        const opt = document.createElement('option');
+        opt.value = String(val);
+        opt.textContent = sys === 'AU'
+          ? tr('conv.size_au', { val })
+          : ['US', 'UK', 'IN'].includes(sys)
+            ? tr('conv.val_in', { val })
+            : tr('conv.val_cm', { val });
+        if (val === 34 || val === 75 || val === 90 || val === 12) opt.selected = true;
+        bandSelect.appendChild(opt);
+      });
+
+      cupSelect.innerHTML = '';
+      CUP_DATA.forEach(row => {
+        const val = ['US', 'IN'].includes(sys) ? row.us : sys === 'UK' ? row.uk : row.eu;
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        if (val === currentCup || val === 'C') opt.selected = true;
+        cupSelect.appendChild(opt);
+      });
+
+      runConversion();
+    }
+
+    function runConversion() {
+      if (!systemSelect || !bandSelect || !cupSelect) return;
+      const sys = systemSelect.value;
+      const inputBandStr = bandSelect.value;
+      const inputCup = cupSelect.value;
+      if (!inputBandStr || !inputCup) return;
+
+      let bandIndex = 3;
+      BAND_DATA.forEach((row, idx) => {
+        if (
+          (['US', 'UK', 'IN'].includes(sys) && row.us === parseInt(inputBandStr, 10)) ||
+          (['EU', 'JP', 'HK', 'KR', 'SG'].includes(sys) && row.eu === parseInt(inputBandStr, 10)) ||
+          (sys === 'FR' && row.fr === parseInt(inputBandStr, 10)) ||
+          (sys === 'AU' && row.au === parseInt(inputBandStr, 10))
+        ) bandIndex = idx;
+      });
+
+      let cupIndex = 3;
+      CUP_DATA.forEach((row, idx) => {
+        if (
+          (['US', 'IN'].includes(sys) && row.us === inputCup) ||
+          (sys === 'UK' && row.uk === inputCup) ||
+          (!['US', 'UK', 'IN'].includes(sys) && row.eu === inputCup)
+        ) cupIndex = idx;
+      });
+
+      const bandRow = BAND_DATA[bandIndex];
+      const cupRow = CUP_DATA[cupIndex];
+
+      if (enteredSizeDisplay) enteredSizeDisplay.textContent = `${inputBandStr}${inputCup} (${sys})`;
+      if (resUS) resUS.textContent = `${bandRow.us}${cupRow.us}`;
+      if (resUK) resUK.textContent = `${bandRow.us}${cupRow.uk}`;
+      if (resEU) resEU.textContent = `${bandRow.eu}${cupRow.eu}`;
+      if (resFR) resFR.textContent = `${bandRow.fr}${cupRow.eu}`;
+      if (resAU) resAU.textContent = `${bandRow.au}${cupRow.uk}`;
+      if (resJP) resJP.textContent = `${bandRow.eu}${cupRow.eu}`;
+      if (resIN) resIN.textContent = `${bandRow.us}${cupRow.us}`;
+      if (resHK) resHK.textContent = `${bandRow.eu}${cupRow.eu}`;
+      if (resKR) resKR.textContent = `${bandRow.eu}${cupRow.eu}`;
+      if (resSG) resSG.textContent = `${bandRow.eu}${cupRow.eu}`;
+    }
+
+    systemSelect?.addEventListener('change', populateSelectors);
+    bandSelect?.addEventListener('change', runConversion);
+    cupSelect?.addEventListener('change', runConversion);
+    convertBtn?.addEventListener('click', runConversion);
+
+    if (copyBtn && copyText) {
+      copyBtn.addEventListener('click', async () => {
+        const textToCopy = tr('conv.copy_text', {
+          us: resUS?.textContent || '',
+          uk: resUK?.textContent || '',
+          eu: resEU?.textContent || '',
+          fr: resFR?.textContent || '',
+          au: resAU?.textContent || '',
+        });
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          copyText.textContent = tr('calc.copied');
+          setTimeout(() => { if (copyText) copyText.textContent = tr('conv.copy_btn'); }, 2000);
+        } catch (e) {
+          console.error('Clipboard copy failed', e);
+        }
+      });
+    }
+
+    populateSelectors();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initConverter);
+  else initConverter();
+  document.addEventListener('astro:page-load', initConverter);
+</script>

@@ -1,57 +1,65 @@
 ---
+import { getLangFromUrl, useTranslatedPath, useTranslations } from '../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
+const homeUrl = translatePath('/');
+const currentYear = new Date().getFullYear();
 ---
+
 <footer class="bg-canvas border-t border-hairline py-10 sm:py-16 px-4 sm:px-6 lg:px-8 mt-12 sm:mt-16">
   <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-5 gap-8 sm:gap-10">
-    
+
     <!-- Brand Info -->
-    <div class="md:col-span-2 text-left">
-      <a href="/" class="flex items-center gap-2.5 text-ink font-bold text-xl tracking-tight mb-3 hover:opacity-90 transition-opacity">
+    <div class="md:col-span-2 text-start">
+      <a href={homeUrl} class="flex items-center gap-2.5 text-ink font-bold text-xl tracking-tight mb-3 hover:opacity-90 transition-opacity">
         <img src="/logo.png" alt="BraSizeChecker Logo" class="w-8 h-8 rounded-lg object-contain" width="32" height="32" />
-        <span>BraSize<span class="text-primary font-medium">Checker</span></span>
+        <span translate="no">BraSize<span class="text-primary font-medium">Checker</span></span>
       </a>
       <p class="text-xs sm:text-sm text-body max-w-sm leading-relaxed mb-4">
-        An independent tool for finding and understanding your recommended bra size from the comfort of your home.
+        {t('footer.tagline')}
       </p>
     </div>
 
     <!-- Tools Links -->
     <div>
-      <p class="text-xs font-bold text-ink uppercase tracking-wider mb-3">Tools</p>
+      <p class="text-xs font-bold text-ink uppercase tracking-wider mb-3">{t('footer.col_tools')}</p>
       <ul class="space-y-2.5">
-        <li><a href="/#calculator" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Bra Size Calculator</a></li>
-        <li><a href="/bra-size-chart/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Size Chart</a></li>
-        <li><a href="/bra-size-converter/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Size Converter</a></li>
-        <li><a href="/size/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Visual Size Database</a></li>
-        <li><a href="/sister-size-calculator/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Sister Size Calculator</a></li>
+        <li><a href={`${homeUrl}#calculator`} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.calculator')}</a></li>
+        <li><a href={translatePath('/bra-size-chart/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.size_chart')}</a></li>
+        <li><a href={translatePath('/bra-size-converter/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.size_converter')}</a></li>
+        <li><a href={translatePath('/size/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.size_database')}</a></li>
+        <li><a href={translatePath('/sister-size-calculator/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.sister_calc')}</a></li>
       </ul>
     </div>
 
     <!-- Guides Links -->
     <div>
-      <p class="text-xs font-bold text-ink uppercase tracking-wider mb-3">Guides</p>
+      <p class="text-xs font-bold text-ink uppercase tracking-wider mb-3">{t('footer.col_guides')}</p>
       <ul class="space-y-2.5">
-        <li><a href="/how-to-measure/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">How to Measure Guide</a></li>
-        <li><a href="/fit-guide/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Fit Guide</a></li>
-        <li><a href="/blog/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Blog</a></li>
+        <li><a href={translatePath('/how-to-measure/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.how_to_measure_guide')}</a></li>
+        <li><a href={translatePath('/fit-guide/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.fit_guide')}</a></li>
+        <li><a href={translatePath('/blog/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.blog')}</a></li>
       </ul>
     </div>
 
     <!-- Company & Legal Links -->
     <div>
-      <p class="text-xs font-bold text-ink uppercase tracking-wider mb-3">Company & Legal</p>
+      <p class="text-xs font-bold text-ink uppercase tracking-wider mb-3">{t('footer.col_company')}</p>
       <ul class="space-y-2.5">
-        <li><a href="/about/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">About Us</a></li>
-        <li><a href="/methodology/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Methodology</a></li>
-        <li><a href="/contact/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Contact</a></li>
-        <li><a href="/privacy-policy/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Privacy Policy</a></li>
-        <li><a href="/terms-conditions/" class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">Terms & Conditions</a></li>
+        <li><a href={translatePath('/about/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.about')}</a></li>
+        <li><a href={translatePath('/methodology/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.methodology')}</a></li>
+        <li><a href={translatePath('/contact/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.contact')}</a></li>
+        <li><a href={translatePath('/privacy-policy/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.privacy')}</a></li>
+        <li><a href={translatePath('/terms-conditions/')} class="text-xs sm:text-sm font-medium text-body hover:text-primary transition-colors">{t('nav.terms')}</a></li>
       </ul>
     </div>
 
   </div>
-  
-  <div class="max-w-6xl mx-auto mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-    <p class="text-xs text-mute">&copy; 2026 BraSizeChecker.com. All rights reserved.</p>
-    <p class="text-xs text-mute">Designed for comfort, privacy, and precision.</p>
+
+  <div class="max-w-6xl mx-auto mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-start">
+    <p class="text-xs text-mute">{t('footer.copyright', { year: currentYear })}</p>
+    <p class="text-xs text-mute">{t('footer.note')}</p>
   </div>
 </footer>

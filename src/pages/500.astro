@@ -2,24 +2,23 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { getLangFromUrl, useTranslatedPath, useTranslations } from '../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
 ---
 
-<Layout 
-  title="500 Server Error | BraSizeChecker"
-  description="An unexpected server error occurred. Please refresh or return to the BraSizeChecker homepage."
-  noindex={true}
->
+<Layout title={t('err500.title')} description={t('err500.desc')} noindex={true}>
   <Header />
   <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-24 text-center">
     <span class="inline-block py-1.5 px-4 rounded-full bg-canvas-soft-2 border border-hairline text-xs font-semibold uppercase tracking-widest text-primary mb-4">
-      Error 500
+      {t('err500.badge')}
     </span>
-    <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-ink mb-4">Server Error</h1>
-    <p class="text-body text-sm sm:text-base max-w-md mx-auto mb-8 leading-relaxed">
-      Something went wrong on our end. Please try again in a few moments.
-    </p>
-    <a href="/" class="inline-flex items-center justify-center h-12 px-8 bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary-hover transition-colors shadow-xs">
-      Return Home
+    <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-ink mb-4">{t('err500.h1')}</h1>
+    <p class="text-body text-sm sm:text-base max-w-md mx-auto mb-8 leading-relaxed">{t('err500.p')}</p>
+    <a href={translatePath('/')} class="inline-flex items-center justify-center h-12 px-8 bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary-hover transition-colors shadow-xs">
+      {t('err500.btn')}
     </a>
   </main>
   <Footer />
